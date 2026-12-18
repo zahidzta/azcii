@@ -1,0 +1,105 @@
+name: Release
+
+# Triggered on semantic version tags (e.g. v0.1.0).
+# Once a GitHub repo and Homebrew tap are connected, you can also run `dist generate`
+# to manage cargo-dist shell, PowerShell, and Homebrew installers automatically.
+
+on:
+  push:
+    tags:
+      - "v*.*.*"
+
+permissions:
+  contents: write
+
+env:
+  CARGO_TERM_COLOR: always
+
+jobs:
+  build:
+    name: Build (${{ matrix.target }})
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - target: x86_64-unknown-linux-gnu
+            os: ubuntu-latest
+            bin: azcii
+            ext: tar.xz
+          - target: aarch64-apple-darwin
+            os: macos-latest
+            bin: azcii
+            ext: tar.xz
+          - target: x86_64-apple-darwin
+            os: macos-latest
+            bin: azcii
+            ext: tar.xz
+          - target: x86_64-pc-windows-msvc
+            os: windows-latest
+            bin: azcii.exe
+            ext: zip
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install Rust toolchain
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: ${{ matrix.target }}
+
+      - name: Cache Cargo registry and build artifacts
+        uses: Swatinem/rust-cache@v2
+
+      - name: Install Linux camera build dependencies
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libv4l-dev libclang-dev pkg-config
+
+      - name: Build release binary
+        run: cargo build --profile dist --target ${{ matrix.target }}
+
+      - name: Package Unix archive
+        if: runner.os != 'Windows'
+        shell: bash
+        run: |
+          mkdir -p dist-stage
+          cp "target/${{ matrix.target }}/dist/${{ matrix.bin }}" dist-stage/
+          tar -cJf "azcii-${{ matrix.target }}.tar.xz" -C dist-stage "${{ matrix.bin }}"
+          shasum -a 256 "azcii-${{ matrix.target }}.tar.xz" > "azcii-${{ matrix.target }}.tar.xz.sha256"
+
+      - name: Package Windows archive
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force dist-stage | Out-Null
+          Copy-Item "target/${{ matrix.target }}/dist/${{ matrix.bin }}" dist-stage/
+          Compress-Archive -Path "dist-stage/${{ matrix.bin }}" -DestinationPath "azcii-${{ matrix.target }}.zip"
+          $hash = (Get-FileHash "azcii-${{ matrix.target }}.zip" -Algorithm SHA256).Hash.ToLower()
+          "$hash  azcii-${{ matrix.target }}.zip" | Out-File -Encoding ascii "azcii-${{ matrix.target }}.zip.sha256"
+
+      - name: Upload release artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: azcii-${{ matrix.target }}
+          path: azcii-${{ matrix.target }}.${{ matrix.ext }}*
+
+  publish:
+    name: Publish GitHub Release
+    needs: build
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Download artifacts
+        uses: actions/download-artifact@v4
+        with:
+          path: artifacts
+          merge-multiple: true
+
+      - name: Create GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          generate_release_notes: true
+          files: artifacts/*
