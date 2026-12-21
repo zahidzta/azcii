@@ -1,0 +1,49 @@
+{
+  "name": "azcii",
+  "version": "0.1.0",
+  "description": "A terminal camera that renders your webcam feed as live ASCII art.",
+  "license": "MIT",
+  "homepage": "https://zahidzta.github.io/azcii/",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/zahidzta/azcii.git",
+    "directory": "packaging/npm"
+  },
+  "bugs": {
+    "url": "https://github.com/zahidzta/azcii/issues"
+  },
+  "bin": {
+    "azcii": "bin/azcii.js"
+  },
+  "scripts": {
+    "postinstall": "node scripts/install.js"
+  },
+  "files": [
+    "bin",
+    "scripts",
+    "README.md",
+    "LICENSE"
+  ],
+  "os": [
+    "darwin",
+    "linux",
+    "win32"
+  ],
+  "cpu": [
+    "arm64",
+    "x64"
+  ],
+  "engines": {
+    "node": ">=18"
+  },
+  "keywords": [
+    "ascii",
+    "camera",
+    "webcam",
+    "terminal",
+    "tui",
+    "cli",
+    "asciinema",
+    "rust"
+  ]
+}

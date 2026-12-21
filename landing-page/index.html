@@ -126,7 +126,11 @@
 
             <div class="hero-term-bar">
               <div class="hero-term-tabs" role="tablist" data-i18n-aria="hero.quickLabel" aria-label="Quick install">
-                <button type="button" class="hero-tab-btn" role="tab" aria-selected="true" data-hero-tab="cargo" data-i18n="hero.tabCargo">Cargo</button>
+                <button type="button" class="hero-tab-btn" role="tab" aria-selected="true" data-hero-tab="homebrew" data-i18n="hero.tabHomebrew">Homebrew</button>
+                <button type="button" class="hero-tab-btn" role="tab" aria-selected="false" data-hero-tab="npm" data-i18n="hero.tabNpm">npm</button>
+                <button type="button" class="hero-tab-btn" role="tab" aria-selected="false" data-hero-tab="powershell" data-i18n="hero.tabPowerShell">PowerShell</button>
+                <button type="button" class="hero-tab-btn" role="tab" aria-selected="false" data-hero-tab="scoop" data-i18n="hero.tabScoop">Scoop</button>
+                <button type="button" class="hero-tab-btn" role="tab" aria-selected="false" data-hero-tab="cargo" data-i18n="hero.tabCargo">Cargo</button>
                 <button type="button" class="hero-tab-btn" role="tab" aria-selected="false" data-hero-tab="source" data-i18n="hero.tabSource">Source</button>
               </div>
               <a class="hero-releases-link" href="https://github.com/zahidzta/azcii/releases/latest" target="_blank" rel="noopener noreferrer">
@@ -137,7 +141,39 @@
 
             <div class="hero-term-body">
               <!-- Install Row -->
-              <div class="hero-cmd-row" data-hero-panel="cargo">
+              <div class="hero-cmd-row" data-hero-panel="homebrew">
+                <span class="cmd-badge" data-i18n="hero.installLabel">INSTALL</span>
+                <pre class="cmd-line"><code id="hero-cmd-homebrew">brew install zahidzta/tap/azcii</code></pre>
+                <button type="button" class="copy-btn" data-copy-target="hero-cmd-homebrew" data-i18n-aria="copy.aria" aria-label="Copy command">
+                  <span data-copy-label data-i18n="copy.btn">Copy</span>
+                </button>
+              </div>
+
+              <div class="hero-cmd-row" data-hero-panel="npm" hidden>
+                <span class="cmd-badge" data-i18n="hero.installLabel">INSTALL</span>
+                <pre class="cmd-line"><code id="hero-cmd-npm">npm install -g azcii</code></pre>
+                <button type="button" class="copy-btn" data-copy-target="hero-cmd-npm" data-i18n-aria="copy.aria" aria-label="Copy command">
+                  <span data-copy-label data-i18n="copy.btn">Copy</span>
+                </button>
+              </div>
+
+              <div class="hero-cmd-row" data-hero-panel="powershell" hidden>
+                <span class="cmd-badge" data-i18n="hero.installLabel">INSTALL</span>
+                <pre class="cmd-line"><code id="hero-cmd-powershell">irm https://raw.githubusercontent.com/zahidzta/azcii/main/install.ps1 | iex</code></pre>
+                <button type="button" class="copy-btn" data-copy-target="hero-cmd-powershell" data-i18n-aria="copy.aria" aria-label="Copy command">
+                  <span data-copy-label data-i18n="copy.btn">Copy</span>
+                </button>
+              </div>
+
+              <div class="hero-cmd-row" data-hero-panel="scoop" hidden>
+                <span class="cmd-badge" data-i18n="hero.installLabel">INSTALL</span>
+                <pre class="cmd-line"><code id="hero-cmd-scoop">scoop bucket add azcii https://github.com/zahidzta/azcii && scoop install azcii/azcii</code></pre>
+                <button type="button" class="copy-btn" data-copy-target="hero-cmd-scoop" data-i18n-aria="copy.aria" aria-label="Copy command">
+                  <span data-copy-label data-i18n="copy.btn">Copy</span>
+                </button>
+              </div>
+
+              <div class="hero-cmd-row" data-hero-panel="cargo" hidden>
                 <span class="cmd-badge" data-i18n="hero.installLabel">INSTALL</span>
                 <pre class="cmd-line"><code id="hero-cmd-cargo">cargo install --git https://github.com/zahidzta/azcii</code></pre>
                 <button type="button" class="copy-btn" data-copy-target="hero-cmd-cargo" data-i18n-aria="copy.aria" aria-label="Copy command">
@@ -382,7 +418,19 @@
         <!-- Streamlined Install Switcher -->
         <div class="install-panel reveal">
           <div class="install-tabs" role="tablist" data-i18n-aria="install.tabsAria" aria-label="Install methods">
-            <button type="button" class="tab-btn" role="tab" id="tab-releases" aria-selected="true" aria-controls="panel-releases" data-install-tab="releases" data-i18n="install.tabReleases">
+            <button type="button" class="tab-btn" role="tab" id="tab-homebrew" aria-selected="true" aria-controls="panel-homebrew" data-install-tab="homebrew" data-i18n="install.tabHomebrew">
+              Homebrew
+            </button>
+            <button type="button" class="tab-btn" role="tab" id="tab-npm" aria-selected="false" aria-controls="panel-npm" data-install-tab="npm" data-i18n="install.tabNpm">
+              npm
+            </button>
+            <button type="button" class="tab-btn" role="tab" id="tab-powershell" aria-selected="false" aria-controls="panel-powershell" data-install-tab="powershell" data-i18n="install.tabPowerShell">
+              PowerShell
+            </button>
+            <button type="button" class="tab-btn" role="tab" id="tab-scoop" aria-selected="false" aria-controls="panel-scoop" data-install-tab="scoop" data-i18n="install.tabScoop">
+              Scoop
+            </button>
+            <button type="button" class="tab-btn" role="tab" id="tab-releases" aria-selected="false" aria-controls="panel-releases" data-install-tab="releases" data-i18n="install.tabReleases">
               Releases
             </button>
             <button type="button" class="tab-btn" role="tab" id="tab-cargo" aria-selected="false" aria-controls="panel-cargo" data-install-tab="cargo" data-i18n="install.tabCargo">
@@ -394,7 +442,44 @@
           </div>
 
           <div class="tab-panels">
-            <div class="tab-panel" role="tabpanel" id="panel-releases" aria-labelledby="tab-releases" data-install-panel="releases">
+            <div class="tab-panel" role="tabpanel" id="panel-homebrew" aria-labelledby="tab-homebrew" data-install-panel="homebrew">
+              <div class="code-box">
+                <pre><code id="cmd-homebrew">brew install zahidzta/tap/azcii</code></pre>
+                <button type="button" class="copy-btn" data-copy-target="cmd-homebrew" data-i18n-aria="copy.aria" aria-label="Copy command">
+                  <span data-copy-label data-i18n="copy.btn">Copy</span>
+                </button>
+              </div>
+            </div>
+
+            <div class="tab-panel" role="tabpanel" id="panel-npm" aria-labelledby="tab-npm" data-install-panel="npm" hidden>
+              <div class="code-box">
+                <pre><code id="cmd-npm">npm install -g azcii</code></pre>
+                <button type="button" class="copy-btn" data-copy-target="cmd-npm" data-i18n-aria="copy.aria" aria-label="Copy command">
+                  <span data-copy-label data-i18n="copy.btn">Copy</span>
+                </button>
+              </div>
+            </div>
+
+            <div class="tab-panel" role="tabpanel" id="panel-powershell" aria-labelledby="tab-powershell" data-install-panel="powershell" hidden>
+              <div class="code-box">
+                <pre><code id="cmd-powershell">irm https://raw.githubusercontent.com/zahidzta/azcii/main/install.ps1 | iex</code></pre>
+                <button type="button" class="copy-btn" data-copy-target="cmd-powershell" data-i18n-aria="copy.aria" aria-label="Copy command">
+                  <span data-copy-label data-i18n="copy.btn">Copy</span>
+                </button>
+              </div>
+            </div>
+
+            <div class="tab-panel" role="tabpanel" id="panel-scoop" aria-labelledby="tab-scoop" data-install-panel="scoop" hidden>
+              <div class="code-box">
+                <pre><code id="cmd-scoop">scoop bucket add azcii https://github.com/zahidzta/azcii
+scoop install azcii/azcii</code></pre>
+                <button type="button" class="copy-btn" data-copy-target="cmd-scoop" data-i18n-aria="copy.aria" aria-label="Copy command">
+                  <span data-copy-label data-i18n="copy.btn">Copy</span>
+                </button>
+              </div>
+            </div>
+
+            <div class="tab-panel" role="tabpanel" id="panel-releases" aria-labelledby="tab-releases" data-install-panel="releases" hidden>
               <div class="releases-row">
                 <a class="btn btn-solid btn-sm" href="https://github.com/zahidzta/azcii/releases/latest" target="_blank" rel="noopener noreferrer">
                   <span data-i18n="install.releasesCta">Download Binary</span>

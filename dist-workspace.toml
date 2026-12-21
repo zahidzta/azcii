@@ -9,6 +9,7 @@ members = ["cargo:."]
 cargo-dist-version = "0.34.0"
 ci = "github"
 installers = ["shell", "powershell", "homebrew"]
+tap = "zahidzta/homebrew-tap"
 targets = [
     "aarch64-apple-darwin",
     "x86_64-apple-darwin",

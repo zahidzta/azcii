@@ -40,6 +40,43 @@ A terminal camera that renders your webcam feed as live ASCII art. Take photos, 
 
 ## Installation
 
+### Homebrew (macOS & Linux)
+
+```bash
+brew install zahidzta/tap/azcii
+```
+
+### npm (macOS, Linux & Windows)
+
+```bash
+npm install -g azcii
+```
+
+Or run without installing globally:
+
+```bash
+npx azcii
+```
+
+### Windows (PowerShell)
+
+```powershell
+irm https://raw.githubusercontent.com/zahidzta/azcii/main/install.ps1 | iex
+```
+
+### Windows (Scoop)
+
+```powershell
+scoop bucket add azcii https://github.com/zahidzta/azcii
+scoop install azcii/azcii
+```
+
+### macOS / Linux (Shell)
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/zahidzta/azcii/main/install.sh | sh
+```
+
 ### Prebuilt binaries (GitHub Releases)
 
 Download the archive for your platform (Linux `x86_64`, macOS `arm64`/`x86_64`, Windows `x86_64`) from the [latest release](https://github.com/zahidzta/azcii/releases/latest), extract it, and place `azcii` (`azcii.exe` on Windows) on your `PATH`.
