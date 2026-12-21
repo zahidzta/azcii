@@ -2,6 +2,8 @@
 
 A terminal camera that renders your webcam feed as live ASCII art. Take photos, record videos, and play them back right inside the terminal.
 
+**[Live Landing Page](https://zahidzta.github.io/azcii/)**
+
 ## Features
 
 - **Live mirrored ASCII webcam** with optional Truecolor / 256-color rendering and automatic 2:1 terminal cell aspect-ratio correction.
@@ -62,6 +64,18 @@ cargo install --path .
 
 ```bash
 azcii
+```
+
+## Contributing
+
+Before contributing, **you must read [architecture.md](architecture.md)** to understand the module layout, screen state machine, core media pipelines, and project invariants (terminal lifecycle safety, Windows compatibility, minimum `40x15` UI rules, and non-blocking exports).
+
+Run these checks before opening a pull request:
+
+```bash
+cargo fmt --check
+cargo clippy --all-targets -- -D warnings
+cargo test
 ```
 
 ## Development & Releases

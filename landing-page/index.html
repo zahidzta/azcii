@@ -1,0 +1,1045 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>azcii — Terminal ASCII Camera</title>
+  <meta name="description" content="Terminal webcam in live ASCII art. Capture photos, record MP4/cast videos, and replay inside your shell.">
+  <meta name="theme-color" content="#000000">
+  <link rel="icon" type="image/png" href="media/azcii.png">
+
+  <!-- Google Fonts: Syne (Display), Instrument Serif (Editorial), Space Grotesk (UI), JetBrains Mono (Code), Silkscreen (Pixel HUD) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;500;700&family=Silkscreen:wght@400;700&family=Space+Grotesk:wght@400;500;600&family=Syne:wght@700;800&display=swap" rel="stylesheet">
+
+  <link rel="stylesheet" href="styles.css">
+  <script defer src="script.js"></script>
+</head>
+<body>
+  <a class="skip-link" href="#main-content" data-i18n="nav.skip">Skip to content</a>
+
+  <!-- ==================== STICKY HEADER ==================== -->
+  <header class="site-header" id="site-header">
+    <div class="container header-inner">
+      <a class="brand-lockup" href="#top" data-i18n-aria="nav.homeAria" aria-label="azcii home">
+        <span class="brand-logo-frame">
+          <img class="brand-logo" src="media/azcii.png" alt="azcii pixel camera logo" width="44" height="33">
+        </span>
+        <span class="brand-text">
+          <span class="brand-name">azcii</span>
+          <span class="brand-version">v0.1.0</span>
+        </span>
+      </a>
+
+      <nav class="main-nav" data-i18n-aria="nav.primaryAria" aria-label="Primary navigation">
+        <ul class="nav-list">
+          <li><a href="#about" data-i18n="nav.about">About</a></li>
+          <li><a href="#devices" data-i18n="nav.devices">Devices</a></li>
+          <li><a href="#install" data-i18n="nav.install">Install</a></li>
+          <li><a href="#workflow" data-i18n="nav.workflow">Workflow</a></li>
+          <li><a href="#video-gallery" data-i18n="nav.videos">Videos</a></li>
+          <li><a href="#photo-gallery" data-i18n="nav.photos">Photos</a></li>
+        </ul>
+      </nav>
+
+      <div class="header-actions">
+        <div class="lang-switch" role="group" data-i18n-aria="nav.langSwitchAria" aria-label="Language switcher">
+          <button type="button" class="lang-btn" data-lang-btn="en" aria-pressed="true" data-i18n-title="nav.langEnTitle" title="English">EN</button>
+          <span class="lang-sep" aria-hidden="true">/</span>
+          <button type="button" class="lang-btn" data-lang-btn="es" aria-pressed="false" data-i18n-title="nav.langEsTitle" title="Español">ES</button>
+        </div>
+
+        <a class="btn btn-outline btn-sm header-gh" href="https://github.com/zahidzta/azcii" target="_blank" rel="noopener noreferrer">
+          <span data-i18n="nav.github">GitHub</span>
+          <span aria-hidden="true">&#8599;</span>
+        </a>
+
+        <button
+          type="button"
+          class="menu-toggle"
+          id="menu-toggle"
+          aria-expanded="false"
+          aria-controls="mobile-drawer"
+          data-i18n-aria="nav.menuOpenAria"
+          aria-label="Open menu"
+        >
+          <span class="menu-bars" aria-hidden="true">
+            <span></span>
+            <span></span>
+            <span></span>
+          </span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Mobile Navigation Drawer -->
+    <div class="mobile-drawer" id="mobile-drawer" hidden>
+      <div class="container mobile-drawer-inner">
+        <ul class="mobile-nav-list">
+          <li><a href="#about" data-i18n="nav.about">About</a></li>
+          <li><a href="#devices" data-i18n="nav.devices">Devices</a></li>
+          <li><a href="#install" data-i18n="nav.install">Install</a></li>
+          <li><a href="#workflow" data-i18n="nav.workflow">Workflow</a></li>
+          <li><a href="#video-gallery" data-i18n="nav.videos">Videos</a></li>
+          <li><a href="#photo-gallery" data-i18n="nav.photos">Photos</a></li>
+        </ul>
+        <div class="mobile-drawer-footer">
+          <div class="lang-switch" role="group" data-i18n-aria="nav.langSwitchAria" aria-label="Language switcher">
+            <button type="button" class="lang-btn" data-lang-btn="en" aria-pressed="true">EN</button>
+            <span class="lang-sep" aria-hidden="true">/</span>
+            <button type="button" class="lang-btn" data-lang-btn="es" aria-pressed="false">ES</button>
+          </div>
+          <a class="btn btn-outline btn-sm" href="https://github.com/zahidzta/azcii" target="_blank" rel="noopener noreferrer">
+            <span data-i18n="nav.github">GitHub</span>
+            <span aria-hidden="true">&#8599;</span>
+          </a>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main id="main-content">
+    <!-- ==================== HERO ==================== -->
+    <section class="hero" id="top">
+      <div class="container hero-grid">
+        <div class="hero-copy">
+          <div class="hero-kicker-row">
+            <span class="rec-indicator" aria-hidden="true"></span>
+            <span class="hud-tag" data-i18n="hero.kicker">TERMINAL CAMERA // RUST v0.1.0</span>
+          </div>
+
+          <h1 class="hero-title">
+            <span class="hero-title-display" data-i18n="hero.titleLine1">Webcam</span>
+            <span class="hero-title-serif" data-i18n="hero.titleSerif">in live</span>
+            <span class="hero-title-display" data-i18n="hero.titleLine2">ASCII.</span>
+          </h1>
+
+          <p class="hero-subtitle" data-i18n="hero.subtitle">
+            Photos, videos, and playback inside your terminal.
+          </p>
+
+          <!-- Hero Terminal Quick-Start Block (Install + Run) -->
+          <div class="hero-terminal" aria-label="Quick start commands">
+            <span class="crop-mark crop-tl" aria-hidden="true"></span>
+            <span class="crop-mark crop-br" aria-hidden="true"></span>
+
+            <div class="hero-term-bar">
+              <div class="hero-term-tabs" role="tablist" data-i18n-aria="hero.quickLabel" aria-label="Quick install">
+                <button type="button" class="hero-tab-btn" role="tab" aria-selected="true" data-hero-tab="cargo" data-i18n="hero.tabCargo">Cargo</button>
+                <button type="button" class="hero-tab-btn" role="tab" aria-selected="false" data-hero-tab="source" data-i18n="hero.tabSource">Source</button>
+              </div>
+              <a class="hero-releases-link" href="https://github.com/zahidzta/azcii/releases/latest" target="_blank" rel="noopener noreferrer">
+                <span data-i18n="hero.releasesLink">Releases</span>
+                <span aria-hidden="true">&#8599;</span>
+              </a>
+            </div>
+
+            <div class="hero-term-body">
+              <!-- Install Row -->
+              <div class="hero-cmd-row" data-hero-panel="cargo">
+                <span class="cmd-badge" data-i18n="hero.installLabel">INSTALL</span>
+                <pre class="cmd-line"><code id="hero-cmd-cargo">cargo install --git https://github.com/zahidzta/azcii</code></pre>
+                <button type="button" class="copy-btn" data-copy-target="hero-cmd-cargo" data-i18n-aria="copy.aria" aria-label="Copy command">
+                  <span data-copy-label data-i18n="copy.btn">Copy</span>
+                </button>
+              </div>
+
+              <div class="hero-cmd-row" data-hero-panel="source" hidden>
+                <span class="cmd-badge" data-i18n="hero.installLabel">INSTALL</span>
+                <pre class="cmd-line"><code id="hero-cmd-source">git clone https://github.com/zahidzta/azcii.git && cd azcii && cargo install --path .</code></pre>
+                <button type="button" class="copy-btn" data-copy-target="hero-cmd-source" data-i18n-aria="copy.aria" aria-label="Copy command">
+                  <span data-copy-label data-i18n="copy.btn">Copy</span>
+                </button>
+              </div>
+
+              <!-- Run Row -->
+              <div class="hero-cmd-row hero-cmd-run">
+                <span class="cmd-badge cmd-badge-run" data-i18n="hero.runLabel">RUN</span>
+                <pre class="cmd-line"><span class="cmd-prompt" aria-hidden="true">$ </span><code id="hero-cmd-run">azcii</code></pre>
+                <button type="button" class="copy-btn" data-copy-target="hero-cmd-run" data-i18n-aria="copy.aria" aria-label="Copy command">
+                  <span data-copy-label data-i18n="copy.btn">Copy</span>
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <div class="hero-actions">
+            <a class="btn btn-solid" href="#video-gallery">
+              <span data-i18n="hero.ctaGallery">Galleries</span>
+              <span aria-hidden="true">&#8594;</span>
+            </a>
+            <a class="btn btn-outline" href="#install">
+              <span data-i18n="hero.ctaInstall">Install Guide</span>
+              <span aria-hidden="true">&#8595;</span>
+            </a>
+          </div>
+        </div>
+
+        <!-- Hero Viewfinder Stage -->
+        <div class="hero-stage">
+          <div class="viewfinder-box" aria-label="azcii viewfinder preview">
+            <span class="crop-mark crop-tl" aria-hidden="true"></span>
+            <span class="crop-mark crop-tr" aria-hidden="true"></span>
+            <span class="crop-mark crop-bl" aria-hidden="true"></span>
+            <span class="crop-mark crop-br" aria-hidden="true"></span>
+
+            <div class="vf-topbar">
+              <span class="vf-rec">
+                <span class="rec-indicator" aria-hidden="true"></span>
+                <span data-i18n="hero.hudRec">REC</span>
+                <span class="vf-sep">//</span>
+                <span data-i18n="hero.hudFps">06 FPS</span>
+              </span>
+              <span class="vf-frame-counter" id="hero-frame-counter">FRM 01 / 04</span>
+            </div>
+
+            <div class="vf-center">
+              <div class="vf-logo-badge">
+                <img src="media/azcii.png" alt="azcii camera emblem" width="196" height="147">
+              </div>
+              <pre class="vf-ascii-feed" id="hero-ascii-feed" aria-hidden="true"> .::++++++++::.
+:++==------==++:
++=-  [AZCII] -=+
++=-  ::##::  -=+
+:++==------==++:
+ '::++++++++::'</pre>
+            </div>
+
+            <div class="vf-bottombar">
+              <span data-i18n="hero.hudMinTerm">40x15 MIN</span>
+              <span data-i18n="hero.hudRatio">2:1 ASPECT</span>
+              <span class="vf-prompt">$ azcii</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <div class="filmstrip-divider" aria-hidden="true"></div>
+
+    <!-- ==================== WHAT IS AZCII ==================== -->
+    <section class="section" id="about">
+      <div class="container">
+        <div class="section-header reveal">
+          <span class="section-eyebrow" data-i18n="about.eyebrow">01 // AZCII</span>
+          <h2 class="section-title">
+            <span data-i18n="about.title">Terminal darkroom</span>
+            <em class="serif-accent" data-i18n="about.titleAccent">camera.</em>
+          </h2>
+          <p class="section-lead" data-i18n="about.sub">
+            Live ASCII webcam in Rust. Zero external players.
+          </p>
+        </div>
+
+        <div class="feature-grid">
+          <article class="feature-card reveal">
+            <span class="crop-mark crop-tl" aria-hidden="true"></span>
+            <span class="crop-mark crop-br" aria-hidden="true"></span>
+            <span class="hud-micro" data-i18n="about.f1Tag">LIVE FEED</span>
+            <div class="feature-motif" aria-hidden="true">2:1</div>
+            <h3 class="feature-title" data-i18n="about.f1Title">ASCII Webcam</h3>
+            <p class="feature-cap" data-i18n="about.f1Cap">Mirrored · Truecolor · 256-color</p>
+          </article>
+
+          <article class="feature-card reveal">
+            <span class="crop-mark crop-tl" aria-hidden="true"></span>
+            <span class="crop-mark crop-br" aria-hidden="true"></span>
+            <span class="hud-micro" data-i18n="about.f2Tag">TIMER</span>
+            <div class="feature-motif" aria-hidden="true">0·3·5·10s</div>
+            <h3 class="feature-title" data-i18n="about.f2Title">Self-Timer</h3>
+            <p class="feature-cap" data-i18n="about.f2Cap">Hands-free photo &amp; video</p>
+          </article>
+
+          <article class="feature-card reveal">
+            <span class="crop-mark crop-tl" aria-hidden="true"></span>
+            <span class="crop-mark crop-br" aria-hidden="true"></span>
+            <span class="hud-micro" data-i18n="about.f3Tag">EXPORT</span>
+            <div class="feature-motif feature-motif-sm" aria-hidden="true">PNG·MP4<br>CAST·TXT</div>
+            <h3 class="feature-title" data-i18n="about.f3Title">Multi-Format</h3>
+            <p class="feature-cap" data-i18n="about.f3Cap">H.264 1080p · Background save</p>
+          </article>
+
+          <article class="feature-card reveal">
+            <span class="crop-mark crop-tl" aria-hidden="true"></span>
+            <span class="crop-mark crop-br" aria-hidden="true"></span>
+            <span class="hud-micro" data-i18n="about.f4Tag">PLAYER</span>
+            <div class="feature-motif feature-motif-sm" aria-hidden="true">[/] [&gt;] [=]</div>
+            <h3 class="feature-title" data-i18n="about.f4Title">Built-in Viewer</h3>
+            <p class="feature-cap" data-i18n="about.f4Cap">Replay without asciinema</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <div class="filmstrip-divider" aria-hidden="true"></div>
+
+    <!-- ==================== SUPPORTED DEVICES ==================== -->
+    <section class="section" id="devices">
+      <div class="container">
+        <div class="section-header reveal">
+          <span class="section-eyebrow" data-i18n="devices.eyebrow">02 // DEVICES</span>
+          <h2 class="section-title">
+            <span data-i18n="devices.title">Native on</span>
+            <em class="serif-accent" data-i18n="devices.titleAccent">every OS.</em>
+          </h2>
+        </div>
+
+        <div class="devices-grid">
+          <article class="device-card reveal">
+            <div class="device-top">
+              <span class="device-emblem" aria-hidden="true">[LNX]</span>
+              <span class="device-arch">x86_64</span>
+            </div>
+            <h3 class="device-name">Linux</h3>
+            <p class="device-cap" data-i18n="devices.linuxCap">V4L2 · Native binary</p>
+          </article>
+
+          <article class="device-card reveal">
+            <div class="device-top">
+              <span class="device-emblem" aria-hidden="true">[MAC]</span>
+              <span class="device-arch">arm64 · x86_64</span>
+            </div>
+            <h3 class="device-name">macOS</h3>
+            <p class="device-cap" data-i18n="devices.macCap">AVFoundation · Apple &amp; Intel</p>
+          </article>
+
+          <article class="device-card reveal">
+            <div class="device-top">
+              <span class="device-emblem" aria-hidden="true">[WIN]</span>
+              <span class="device-arch">x86_64</span>
+            </div>
+            <h3 class="device-name">Windows</h3>
+            <p class="device-cap" data-i18n="devices.winCap">MSMF · azcii.exe</p>
+          </article>
+        </div>
+
+        <ul class="specs-bar reveal">
+          <li data-i18n="devices.specTerm">40×15 MIN TERMINAL</li>
+          <li data-i18n="devices.specCam">ANY WEBCAM</li>
+          <li data-i18n="devices.specBin">RUST BINARY</li>
+          <li data-i18n="devices.specLic">MIT LICENSE</li>
+        </ul>
+      </div>
+    </section>
+
+    <div class="filmstrip-divider" aria-hidden="true"></div>
+
+    <!-- ==================== HOW TO INSTALL ==================== -->
+    <section class="section" id="install">
+      <div class="container">
+        <div class="section-header reveal">
+          <span class="section-eyebrow" data-i18n="install.eyebrow">03 // INSTALL</span>
+          <h2 class="section-title">
+            <span data-i18n="install.title">Setup in</span>
+            <em class="serif-accent" data-i18n="install.titleAccent">seconds.</em>
+          </h2>
+        </div>
+
+        <!-- 16:9 Installation Video Tutorial Centerpiece -->
+        <div class="cinema-block reveal">
+          <div
+            class="media-slot cinema-slot"
+            role="button"
+            tabindex="0"
+            data-lightbox-trigger
+            data-gallery="featured"
+            data-media-type="video"
+            data-media-src=""
+            data-slot-id="TUTORIAL_01"
+            data-format="MP4"
+            data-meta="16:9 · INSTALL"
+            data-title-key="install.videoTitle"
+            data-caption-key="install.videoSub"
+            data-i18n-aria="install.videoAria"
+            aria-label="Preview install tutorial video"
+          >
+            <!-- REPLACE WITH: <video src="media/install-tutorial.mp4" controls playsinline></video> (or set data-media-src="media/install-tutorial.mp4") -->
+            <span class="crop-mark crop-tl" aria-hidden="true"></span>
+            <span class="crop-mark crop-tr" aria-hidden="true"></span>
+            <span class="crop-mark crop-bl" aria-hidden="true"></span>
+            <span class="crop-mark crop-br" aria-hidden="true"></span>
+
+            <div class="slot-hud-top">
+              <span class="hud-micro">TUTORIAL_01</span>
+              <span class="format-pill">16:9 · MP4</span>
+            </div>
+
+            <div class="slot-center">
+              <span class="play-reticle" aria-hidden="true">
+                <span class="play-triangle"></span>
+              </span>
+              <h3 class="slot-title" data-i18n="install.videoTitle">Install Tutorial</h3>
+            </div>
+
+            <div class="slot-hud-bottom">
+              <span>media/install-tutorial.mp4</span>
+              <span data-i18n="install.videoSub">Linux · macOS · Windows</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Streamlined Install Switcher -->
+        <div class="install-panel reveal">
+          <div class="install-tabs" role="tablist" data-i18n-aria="install.tabsAria" aria-label="Install methods">
+            <button type="button" class="tab-btn" role="tab" id="tab-releases" aria-selected="true" aria-controls="panel-releases" data-install-tab="releases" data-i18n="install.tabReleases">
+              Releases
+            </button>
+            <button type="button" class="tab-btn" role="tab" id="tab-cargo" aria-selected="false" aria-controls="panel-cargo" data-install-tab="cargo" data-i18n="install.tabCargo">
+              Cargo
+            </button>
+            <button type="button" class="tab-btn" role="tab" id="tab-source" aria-selected="false" aria-controls="panel-source" data-install-tab="source" data-i18n="install.tabSource">
+              Source
+            </button>
+          </div>
+
+          <div class="tab-panels">
+            <div class="tab-panel" role="tabpanel" id="panel-releases" aria-labelledby="tab-releases" data-install-panel="releases">
+              <div class="releases-row">
+                <a class="btn btn-solid btn-sm" href="https://github.com/zahidzta/azcii/releases/latest" target="_blank" rel="noopener noreferrer">
+                  <span data-i18n="install.releasesCta">Download Binary</span>
+                  <span aria-hidden="true">&#8599;</span>
+                </a>
+                <div class="code-box code-box-inline">
+                  <pre><code id="cmd-releases">azcii</code></pre>
+                  <button type="button" class="copy-btn" data-copy-target="cmd-releases" data-i18n-aria="copy.aria" aria-label="Copy command">
+                    <span data-copy-label data-i18n="copy.btn">Copy</span>
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            <div class="tab-panel" role="tabpanel" id="panel-cargo" aria-labelledby="tab-cargo" data-install-panel="cargo" hidden>
+              <div class="code-box">
+                <pre><code id="cmd-cargo">cargo install --git https://github.com/zahidzta/azcii</code></pre>
+                <button type="button" class="copy-btn" data-copy-target="cmd-cargo" data-i18n-aria="copy.aria" aria-label="Copy command">
+                  <span data-copy-label data-i18n="copy.btn">Copy</span>
+                </button>
+              </div>
+            </div>
+
+            <div class="tab-panel" role="tabpanel" id="panel-source" aria-labelledby="tab-source" data-install-panel="source" hidden>
+              <div class="code-box">
+                <pre><code id="cmd-source">git clone https://github.com/zahidzta/azcii.git && cd azcii && cargo install --path .</code></pre>
+                <button type="button" class="copy-btn" data-copy-target="cmd-source" data-i18n-aria="copy.aria" aria-label="Copy command">
+                  <span data-copy-label data-i18n="copy.btn">Copy</span>
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- 1-Line Linux Note -->
+          <div class="linux-note-bar">
+            <span class="hud-micro" data-i18n="install.linuxNote">LINUX SOURCE DEPS</span>
+            <pre class="cmd-line"><code id="cmd-linux-deps">sudo apt install libv4l-dev libclang-dev pkg-config</code></pre>
+            <button type="button" class="copy-btn" data-copy-target="cmd-linux-deps" data-i18n-aria="copy.aria" aria-label="Copy command">
+              <span data-copy-label data-i18n="copy.btn">Copy</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <div class="filmstrip-divider" aria-hidden="true"></div>
+
+    <!-- ==================== WORKFLOW VIDEO ==================== -->
+    <section class="section" id="workflow">
+      <div class="container">
+        <div class="section-header reveal">
+          <span class="section-eyebrow" data-i18n="workflow.eyebrow">04 // WORKFLOW</span>
+          <h2 class="section-title">
+            <span data-i18n="workflow.title">Launch to</span>
+            <em class="serif-accent" data-i18n="workflow.titleAccent">replay.</em>
+          </h2>
+        </div>
+
+        <!-- 16:9 Usage Workflow Video Centerpiece -->
+        <div class="cinema-block reveal">
+          <div
+            class="media-slot cinema-slot"
+            role="button"
+            tabindex="0"
+            data-lightbox-trigger
+            data-gallery="featured"
+            data-media-type="video"
+            data-media-src=""
+            data-slot-id="WORKFLOW_01"
+            data-format="MP4"
+            data-meta="16:9 · WORKFLOW"
+            data-title-key="workflow.videoTitle"
+            data-caption-key="workflow.videoSub"
+            data-i18n-aria="workflow.videoAria"
+            aria-label="Preview workflow video"
+          >
+            <!-- REPLACE WITH: <video src="media/workflow-demo.mp4" controls playsinline></video> (or set data-media-src="media/workflow-demo.mp4") -->
+            <span class="crop-mark crop-tl" aria-hidden="true"></span>
+            <span class="crop-mark crop-tr" aria-hidden="true"></span>
+            <span class="crop-mark crop-bl" aria-hidden="true"></span>
+            <span class="crop-mark crop-br" aria-hidden="true"></span>
+
+            <div class="slot-hud-top">
+              <span class="hud-micro">WORKFLOW_01</span>
+              <span class="format-pill">16:9 · MP4</span>
+            </div>
+
+            <div class="slot-center">
+              <span class="play-reticle" aria-hidden="true">
+                <span class="play-triangle"></span>
+              </span>
+              <h3 class="slot-title" data-i18n="workflow.videoTitle">Usage Walkthrough</h3>
+            </div>
+
+            <div class="slot-hud-bottom">
+              <span>media/workflow-demo.mp4</span>
+              <span data-i18n="workflow.videoSub">Run · Frame · Shoot · Replay</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Compact 4-Step Visual Strip -->
+        <ol class="workflow-steps">
+          <li class="workflow-step reveal">
+            <span class="step-num">01</span>
+            <h3 class="step-title" data-i18n="workflow.s1Title">Run</h3>
+            <p class="step-cap" data-i18n="workflow.s1Cap">$ azcii</p>
+          </li>
+
+          <li class="workflow-step reveal">
+            <span class="step-num">02</span>
+            <h3 class="step-title" data-i18n="workflow.s2Title">Frame</h3>
+            <p class="step-cap" data-i18n="workflow.s2Cap">Timer &amp; Color</p>
+          </li>
+
+          <li class="workflow-step reveal">
+            <span class="step-num">03</span>
+            <h3 class="step-title" data-i18n="workflow.s3Title">Shoot</h3>
+            <p class="step-cap" data-i18n="workflow.s3Cap">Photo or Video</p>
+          </li>
+
+          <li class="workflow-step reveal">
+            <span class="step-num">04</span>
+            <h3 class="step-title" data-i18n="workflow.s4Title">Replay</h3>
+            <p class="step-cap" data-i18n="workflow.s4Cap">Open [/] [&gt;] [=]</p>
+          </li>
+        </ol>
+
+        <!-- Visual Keycap Strip -->
+        <div class="keycap-strip reveal">
+          <div class="keycap-item">
+            <span class="key-group"><kbd>&#8592;</kbd><kbd>&#8594;</kbd></span>
+            <span class="keycap-label" data-i18n="workflow.keyMode">Mode</span>
+          </div>
+          <div class="keycap-item">
+            <span class="key-group"><kbd>Enter</kbd></span>
+            <span class="keycap-label" data-i18n="workflow.keyCapture">Capture</span>
+          </div>
+          <div class="keycap-item">
+            <span class="key-group"><kbd>Space</kbd></span>
+            <span class="keycap-label" data-i18n="workflow.keyPlay">Play / Pause</span>
+          </div>
+          <div class="keycap-item">
+            <span class="key-group"><kbd>x</kbd></span>
+            <span class="keycap-label" data-i18n="workflow.keyQuit">Quit</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <div class="filmstrip-divider" aria-hidden="true"></div>
+
+    <!-- ==================== VIDEO GALLERY ==================== -->
+    <section class="section" id="video-gallery">
+      <div class="container">
+        <div class="section-header reveal">
+          <span class="section-eyebrow" data-i18n="videos.eyebrow">05 // VIDEOS</span>
+          <h2 class="section-title">
+            <span data-i18n="videos.title">Motion in</span>
+            <em class="serif-accent" data-i18n="videos.titleAccent">ASCII.</em>
+          </h2>
+        </div>
+
+        <div class="video-grid">
+          <article class="gallery-card reveal">
+            <div
+              class="media-slot video-slot"
+              role="button"
+              tabindex="0"
+              data-lightbox-trigger
+              data-gallery="videos"
+              data-media-type="video"
+              data-media-src=""
+              data-slot-id="VID_01"
+              data-format="MP4"
+              data-meta="00:24 · 1080P"
+              data-title-key="videos.v1Title"
+              data-caption-key="videos.slotBadge"
+              data-i18n-aria="videos.openAria"
+              aria-label="Open video preview"
+            >
+              <!-- REPLACE WITH: <video src="media/video-01.mp4" muted loop playsinline></video> (or set data-media-src="media/video-01.mp4") -->
+              <span class="crop-mark crop-tl" aria-hidden="true"></span>
+              <span class="crop-mark crop-tr" aria-hidden="true"></span>
+              <span class="crop-mark crop-bl" aria-hidden="true"></span>
+              <span class="crop-mark crop-br" aria-hidden="true"></span>
+              <div class="slot-hud-top">
+                <span class="hud-micro">VID_01</span>
+                <span class="format-pill">MP4</span>
+              </div>
+              <div class="slot-center">
+                <span class="play-reticle" aria-hidden="true"><span class="play-triangle"></span></span>
+              </div>
+              <div class="slot-hud-bottom">
+                <span>00:24</span>
+                <span>1080P H.264</span>
+              </div>
+            </div>
+            <div class="card-meta">
+              <h3 class="card-title" data-i18n="videos.v1Title">Live Capture</h3>
+              <span class="card-code">VID_01</span>
+            </div>
+          </article>
+
+          <article class="gallery-card reveal">
+            <div
+              class="media-slot video-slot"
+              role="button"
+              tabindex="0"
+              data-lightbox-trigger
+              data-gallery="videos"
+              data-media-type="video"
+              data-media-src=""
+              data-slot-id="VID_02"
+              data-format="MP4"
+              data-meta="00:18 · COLOR"
+              data-title-key="videos.v2Title"
+              data-caption-key="videos.slotBadge"
+              data-i18n-aria="videos.openAria"
+              aria-label="Open video preview"
+            >
+              <!-- REPLACE WITH: <video src="media/video-02.mp4" muted loop playsinline></video> (or set data-media-src="media/video-02.mp4") -->
+              <span class="crop-mark crop-tl" aria-hidden="true"></span>
+              <span class="crop-mark crop-tr" aria-hidden="true"></span>
+              <span class="crop-mark crop-bl" aria-hidden="true"></span>
+              <span class="crop-mark crop-br" aria-hidden="true"></span>
+              <div class="slot-hud-top">
+                <span class="hud-micro">VID_02</span>
+                <span class="format-pill">MP4</span>
+              </div>
+              <div class="slot-center">
+                <span class="play-reticle" aria-hidden="true"><span class="play-triangle"></span></span>
+              </div>
+              <div class="slot-hud-bottom">
+                <span>00:18</span>
+                <span>TRUECOLOR / MONO</span>
+              </div>
+            </div>
+            <div class="card-meta">
+              <h3 class="card-title" data-i18n="videos.v2Title">Truecolor vs Mono</h3>
+              <span class="card-code">VID_02</span>
+            </div>
+          </article>
+
+          <article class="gallery-card reveal">
+            <div
+              class="media-slot video-slot"
+              role="button"
+              tabindex="0"
+              data-lightbox-trigger
+              data-gallery="videos"
+              data-media-type="video"
+              data-media-src=""
+              data-slot-id="VID_03"
+              data-format="CAST"
+              data-meta="00:15 · TIMER 3S"
+              data-title-key="videos.v3Title"
+              data-caption-key="videos.slotBadge"
+              data-i18n-aria="videos.openAria"
+              aria-label="Open video preview"
+            >
+              <!-- REPLACE WITH: <video src="media/video-03.mp4" muted loop playsinline></video> (or set data-media-src="media/video-03.mp4") -->
+              <span class="crop-mark crop-tl" aria-hidden="true"></span>
+              <span class="crop-mark crop-tr" aria-hidden="true"></span>
+              <span class="crop-mark crop-bl" aria-hidden="true"></span>
+              <span class="crop-mark crop-br" aria-hidden="true"></span>
+              <div class="slot-hud-top">
+                <span class="hud-micro">VID_03</span>
+                <span class="format-pill">CAST</span>
+              </div>
+              <div class="slot-center">
+                <span class="play-reticle" aria-hidden="true"><span class="play-triangle"></span></span>
+              </div>
+              <div class="slot-hud-bottom">
+                <span>00:15</span>
+                <span>TIMER 3S</span>
+              </div>
+            </div>
+            <div class="card-meta">
+              <h3 class="card-title" data-i18n="videos.v3Title">Self-Timer Clip</h3>
+              <span class="card-code">VID_03</span>
+            </div>
+          </article>
+
+          <article class="gallery-card reveal">
+            <div
+              class="media-slot video-slot"
+              role="button"
+              tabindex="0"
+              data-lightbox-trigger
+              data-gallery="videos"
+              data-media-type="video"
+              data-media-src=""
+              data-slot-id="VID_04"
+              data-format="CAST"
+              data-meta="00:32 · PLAYER"
+              data-title-key="videos.v4Title"
+              data-caption-key="videos.slotBadge"
+              data-i18n-aria="videos.openAria"
+              aria-label="Open video preview"
+            >
+              <!-- REPLACE WITH: <video src="media/video-04.mp4" muted loop playsinline></video> (or set data-media-src="media/video-04.mp4") -->
+              <span class="crop-mark crop-tl" aria-hidden="true"></span>
+              <span class="crop-mark crop-tr" aria-hidden="true"></span>
+              <span class="crop-mark crop-bl" aria-hidden="true"></span>
+              <span class="crop-mark crop-br" aria-hidden="true"></span>
+              <div class="slot-hud-top">
+                <span class="hud-micro">VID_04</span>
+                <span class="format-pill">CAST</span>
+              </div>
+              <div class="slot-center">
+                <span class="play-reticle" aria-hidden="true"><span class="play-triangle"></span></span>
+              </div>
+              <div class="slot-hud-bottom">
+                <span>00:32</span>
+                <span>ASCIINEMA V2</span>
+              </div>
+            </div>
+            <div class="card-meta">
+              <h3 class="card-title" data-i18n="videos.v4Title">Cast Playback</h3>
+              <span class="card-code">VID_04</span>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <div class="filmstrip-divider" aria-hidden="true"></div>
+
+    <!-- ==================== PHOTO GALLERY ==================== -->
+    <section class="section" id="photo-gallery">
+      <div class="container">
+        <div class="section-header reveal">
+          <span class="section-eyebrow" data-i18n="photos.eyebrow">06 // PHOTOS</span>
+          <h2 class="section-title">
+            <span data-i18n="photos.title">Still</span>
+            <em class="serif-accent" data-i18n="photos.titleAccent">contact sheet.</em>
+          </h2>
+        </div>
+
+        <div class="photo-grid">
+          <article class="gallery-card reveal">
+            <div
+              class="media-slot photo-slot"
+              role="button"
+              tabindex="0"
+              data-lightbox-trigger
+              data-gallery="photos"
+              data-media-type="photo"
+              data-media-src=""
+              data-slot-id="IMG_01"
+              data-format="PNG"
+              data-meta="120x45 · MONO"
+              data-title-key="photos.p1Title"
+              data-caption-key="photos.slotBadge"
+              data-i18n-aria="photos.openAria"
+              aria-label="Open photo preview"
+            >
+              <!-- REPLACE WITH: <img src="media/photo-01.png" alt="Monochrome Portrait" loading="lazy"> (or set data-media-src="media/photo-01.png") -->
+              <span class="crop-mark crop-tl" aria-hidden="true"></span>
+              <span class="crop-mark crop-tr" aria-hidden="true"></span>
+              <span class="crop-mark crop-bl" aria-hidden="true"></span>
+              <span class="crop-mark crop-br" aria-hidden="true"></span>
+              <div class="slot-hud-top">
+                <span class="hud-micro">IMG_01</span>
+                <span class="format-pill">PNG</span>
+              </div>
+              <div class="slot-center">
+                <span class="photo-reticle" aria-hidden="true">[+]</span>
+              </div>
+              <div class="slot-hud-bottom">
+                <span>120x45</span>
+                <span>MONO</span>
+              </div>
+            </div>
+            <div class="card-meta">
+              <h3 class="card-title" data-i18n="photos.p1Title">Mono Portrait</h3>
+              <span class="card-code">IMG_01</span>
+            </div>
+          </article>
+
+          <article class="gallery-card reveal">
+            <div
+              class="media-slot photo-slot"
+              role="button"
+              tabindex="0"
+              data-lightbox-trigger
+              data-gallery="photos"
+              data-media-type="photo"
+              data-media-src=""
+              data-slot-id="IMG_02"
+              data-format="PNG"
+              data-meta="160x60 · TRUECOLOR"
+              data-title-key="photos.p2Title"
+              data-caption-key="photos.slotBadge"
+              data-i18n-aria="photos.openAria"
+              aria-label="Open photo preview"
+            >
+              <!-- REPLACE WITH: <img src="media/photo-02.png" alt="Truecolor Studio" loading="lazy"> (or set data-media-src="media/photo-02.png") -->
+              <span class="crop-mark crop-tl" aria-hidden="true"></span>
+              <span class="crop-mark crop-tr" aria-hidden="true"></span>
+              <span class="crop-mark crop-bl" aria-hidden="true"></span>
+              <span class="crop-mark crop-br" aria-hidden="true"></span>
+              <div class="slot-hud-top">
+                <span class="hud-micro">IMG_02</span>
+                <span class="format-pill">PNG</span>
+              </div>
+              <div class="slot-center">
+                <span class="photo-reticle" aria-hidden="true">[+]</span>
+              </div>
+              <div class="slot-hud-bottom">
+                <span>160x60</span>
+                <span>TRUECOLOR</span>
+              </div>
+            </div>
+            <div class="card-meta">
+              <h3 class="card-title" data-i18n="photos.p2Title">Truecolor Frame</h3>
+              <span class="card-code">IMG_02</span>
+            </div>
+          </article>
+
+          <article class="gallery-card reveal">
+            <div
+              class="media-slot photo-slot"
+              role="button"
+              tabindex="0"
+              data-lightbox-trigger
+              data-gallery="photos"
+              data-media-type="photo"
+              data-media-src=""
+              data-slot-id="IMG_03"
+              data-format="TXT"
+              data-meta="UTF-8 · NO ANSI"
+              data-title-key="photos.p3Title"
+              data-caption-key="photos.slotBadge"
+              data-i18n-aria="photos.openAria"
+              aria-label="Open photo preview"
+            >
+              <!-- REPLACE WITH: <img src="media/photo-03.png" alt="Plain Text Export" loading="lazy"> (or set data-media-src="media/photo-03.png") -->
+              <span class="crop-mark crop-tl" aria-hidden="true"></span>
+              <span class="crop-mark crop-tr" aria-hidden="true"></span>
+              <span class="crop-mark crop-bl" aria-hidden="true"></span>
+              <span class="crop-mark crop-br" aria-hidden="true"></span>
+              <div class="slot-hud-top">
+                <span class="hud-micro">IMG_03</span>
+                <span class="format-pill">TXT</span>
+              </div>
+              <div class="slot-center">
+                <span class="photo-reticle" aria-hidden="true">[=]</span>
+              </div>
+              <div class="slot-hud-bottom">
+                <span>PLAIN TXT</span>
+                <span>NO ANSI</span>
+              </div>
+            </div>
+            <div class="card-meta">
+              <h3 class="card-title" data-i18n="photos.p3Title">Plain Text</h3>
+              <span class="card-code">IMG_03</span>
+            </div>
+          </article>
+
+          <article class="gallery-card reveal">
+            <div
+              class="media-slot photo-slot"
+              role="button"
+              tabindex="0"
+              data-lightbox-trigger
+              data-gallery="photos"
+              data-media-type="photo"
+              data-media-src=""
+              data-slot-id="IMG_04"
+              data-format="PNG"
+              data-meta="100x38 · 256-COL"
+              data-title-key="photos.p4Title"
+              data-caption-key="photos.slotBadge"
+              data-i18n-aria="photos.openAria"
+              aria-label="Open photo preview"
+            >
+              <!-- REPLACE WITH: <img src="media/photo-04.png" alt="256-Color Study" loading="lazy"> (or set data-media-src="media/photo-04.png") -->
+              <span class="crop-mark crop-tl" aria-hidden="true"></span>
+              <span class="crop-mark crop-tr" aria-hidden="true"></span>
+              <span class="crop-mark crop-bl" aria-hidden="true"></span>
+              <span class="crop-mark crop-br" aria-hidden="true"></span>
+              <div class="slot-hud-top">
+                <span class="hud-micro">IMG_04</span>
+                <span class="format-pill">PNG</span>
+              </div>
+              <div class="slot-center">
+                <span class="photo-reticle" aria-hidden="true">[+]</span>
+              </div>
+              <div class="slot-hud-bottom">
+                <span>100x38</span>
+                <span>256-COLOR</span>
+              </div>
+            </div>
+            <div class="card-meta">
+              <h3 class="card-title" data-i18n="photos.p4Title">256-Color Study</h3>
+              <span class="card-code">IMG_04</span>
+            </div>
+          </article>
+
+          <article class="gallery-card reveal">
+            <div
+              class="media-slot photo-slot"
+              role="button"
+              tabindex="0"
+              data-lightbox-trigger
+              data-gallery="photos"
+              data-media-type="photo"
+              data-media-src=""
+              data-slot-id="IMG_05"
+              data-format="CAST"
+              data-meta="TIMER 5S · V2"
+              data-title-key="photos.p5Title"
+              data-caption-key="photos.slotBadge"
+              data-i18n-aria="photos.openAria"
+              aria-label="Open photo preview"
+            >
+              <!-- REPLACE WITH: <img src="media/photo-05.png" alt="Timer Snapshot" loading="lazy"> (or set data-media-src="media/photo-05.png") -->
+              <span class="crop-mark crop-tl" aria-hidden="true"></span>
+              <span class="crop-mark crop-tr" aria-hidden="true"></span>
+              <span class="crop-mark crop-bl" aria-hidden="true"></span>
+              <span class="crop-mark crop-br" aria-hidden="true"></span>
+              <div class="slot-hud-top">
+                <span class="hud-micro">IMG_05</span>
+                <span class="format-pill">CAST</span>
+              </div>
+              <div class="slot-center">
+                <span class="photo-reticle" aria-hidden="true">[&gt;]</span>
+              </div>
+              <div class="slot-hud-bottom">
+                <span>TIMER 5S</span>
+                <span>CAST V2</span>
+              </div>
+            </div>
+            <div class="card-meta">
+              <h3 class="card-title" data-i18n="photos.p5Title">5s Snapshot</h3>
+              <span class="card-code">IMG_05</span>
+            </div>
+          </article>
+
+          <article class="gallery-card reveal">
+            <div
+              class="media-slot photo-slot"
+              role="button"
+              tabindex="0"
+              data-lightbox-trigger
+              data-gallery="photos"
+              data-media-type="photo"
+              data-media-src=""
+              data-slot-id="IMG_06"
+              data-format="PNG"
+              data-meta="BROWSER · ASCII"
+              data-title-key="photos.p6Title"
+              data-caption-key="photos.slotBadge"
+              data-i18n-aria="photos.openAria"
+              aria-label="Open photo preview"
+            >
+              <!-- REPLACE WITH: <img src="media/photo-06.png" alt="File Browser" loading="lazy"> (or set data-media-src="media/photo-06.png") -->
+              <span class="crop-mark crop-tl" aria-hidden="true"></span>
+              <span class="crop-mark crop-tr" aria-hidden="true"></span>
+              <span class="crop-mark crop-bl" aria-hidden="true"></span>
+              <span class="crop-mark crop-br" aria-hidden="true"></span>
+              <div class="slot-hud-top">
+                <span class="hud-micro">IMG_06</span>
+                <span class="format-pill">PNG</span>
+              </div>
+              <div class="slot-center">
+                <span class="photo-reticle" aria-hidden="true">[/]</span>
+              </div>
+              <div class="slot-hud-bottom">
+                <span>BROWSER UI</span>
+                <span>ASCII</span>
+              </div>
+            </div>
+            <div class="card-meta">
+              <h3 class="card-title" data-i18n="photos.p6Title">File Browser</h3>
+              <span class="card-code">IMG_06</span>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ==================== MINIMAL FOOTER ==================== -->
+  <footer class="site-footer">
+    <div class="container footer-bar">
+      <a class="brand-lockup" href="#top" data-i18n-aria="nav.homeAria" aria-label="azcii home">
+        <span class="brand-logo-frame">
+          <img class="brand-logo" src="media/azcii.png" alt="azcii pixel camera logo" width="44" height="33">
+        </span>
+        <span class="brand-text">
+          <span class="brand-name">azcii</span>
+          <span class="brand-version">v0.1.0</span>
+        </span>
+      </a>
+
+      <div class="footer-meta-links">
+        <a href="https://github.com/zahidzta/azcii" target="_blank" rel="noopener noreferrer" data-i18n="nav.github">GitHub</a>
+        <a href="https://github.com/zahidzta/azcii/releases/latest" target="_blank" rel="noopener noreferrer" data-i18n="footer.releases">Releases</a>
+        <span class="footer-license" data-i18n="footer.license">MIT · Rust</span>
+      </div>
+
+      <div class="lang-switch" role="group" data-i18n-aria="nav.langSwitchAria" aria-label="Language switcher">
+        <button type="button" class="lang-btn" data-lang-btn="en" aria-pressed="true">EN</button>
+        <span class="lang-sep" aria-hidden="true">/</span>
+        <button type="button" class="lang-btn" data-lang-btn="es" aria-pressed="false">ES</button>
+      </div>
+    </div>
+  </footer>
+
+  <!-- ==================== MONOCHROME LIGHTBOX MODAL ==================== -->
+  <div class="lightbox" id="media-lightbox" role="dialog" aria-modal="true" aria-labelledby="lightbox-title" hidden>
+    <div class="lightbox-backdrop" data-lightbox-close></div>
+    <div class="lightbox-dialog">
+      <span class="crop-mark crop-tl" aria-hidden="true"></span>
+      <span class="crop-mark crop-tr" aria-hidden="true"></span>
+      <span class="crop-mark crop-bl" aria-hidden="true"></span>
+      <span class="crop-mark crop-br" aria-hidden="true"></span>
+
+      <div class="lightbox-header">
+        <div class="lightbox-meta-tags">
+          <span class="hud-micro" id="lightbox-slot-id">IMG_01</span>
+          <span class="format-pill" id="lightbox-format">PNG</span>
+          <span class="hud-micro" id="lightbox-meta"></span>
+        </div>
+        <button type="button" class="lightbox-close" id="lightbox-close" data-lightbox-close data-i18n-aria="lightbox.closeAria" aria-label="Close preview">
+          &#10005;
+        </button>
+      </div>
+
+      <div class="lightbox-stage" id="lightbox-stage"></div>
+
+      <div class="lightbox-footer">
+        <div class="lightbox-caption-wrap">
+          <h3 class="lightbox-title" id="lightbox-title"></h3>
+          <p class="lightbox-caption" id="lightbox-caption"></p>
+        </div>
+        <div class="lightbox-nav">
+          <button type="button" class="btn btn-outline btn-sm" id="lightbox-prev" data-i18n-aria="lightbox.prevAria" aria-label="Previous">&#8592;</button>
+          <button type="button" class="btn btn-outline btn-sm" id="lightbox-next" data-i18n-aria="lightbox.nextAria" aria-label="Next">&#8594;</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</body>
+</html>
