@@ -28,6 +28,7 @@ nokhwa = { version = "0.10", features = ["input-msmf"] }
 
 [target.'cfg(target_os = "linux")'.dependencies]
 nokhwa = { version = "0.10", features = ["input-v4l"] }
+v4l = "0.14"
 
 [target.'cfg(target_os = "macos")'.dependencies]
 nokhwa = { version = "0.10", features = ["input-avfoundation"] }

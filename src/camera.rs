@@ -1,3 +1,4 @@
+use std::cmp::Ordering as CmpOrdering;
 use std::fmt;
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{Arc, Mutex, mpsc};
@@ -173,29 +174,173 @@ fn ensure_macos_permission() -> Result<(), CameraError> {
     Ok(())
 }
 
+/// Pixel format classification for direct V4L2 capture fallback.
+#[cfg_attr(not(target_os = "linux"), allow(dead_code))]
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+enum V4lPixelFormat {
+    Nokhwa(FrameFormat),
+    I420,
+}
+
+#[cfg_attr(not(target_os = "linux"), allow(dead_code))]
+fn parse_v4l_fourcc(code: &str) -> Option<V4lPixelFormat> {
+    match code {
+        "YUYV" => Some(V4lPixelFormat::Nokhwa(FrameFormat::YUYV)),
+        "MJPG" => Some(V4lPixelFormat::Nokhwa(FrameFormat::MJPEG)),
+        "NV12" => Some(V4lPixelFormat::Nokhwa(FrameFormat::NV12)),
+        "RGB3" => Some(V4lPixelFormat::Nokhwa(FrameFormat::RAWRGB)),
+        "BGR3" => Some(V4lPixelFormat::Nokhwa(FrameFormat::RAWBGR)),
+        "GRAY" => Some(V4lPixelFormat::Nokhwa(FrameFormat::GRAY)),
+        "YU12" | "I420" => Some(V4lPixelFormat::I420),
+        _ => None,
+    }
+}
+
+#[cfg_attr(not(target_os = "linux"), allow(dead_code))]
+fn decode_i420_to_rgb(width: u32, height: u32, data: &[u8]) -> Option<Vec<u8>> {
+    if width == 0 || height == 0 {
+        return None;
+    }
+    let w = usize::try_from(width).ok()?;
+    let h = usize::try_from(height).ok()?;
+    let y_len = w.checked_mul(h)?;
+    let uv_w = w.div_ceil(2);
+    let uv_h = h.div_ceil(2);
+    let uv_len = uv_w.checked_mul(uv_h)?;
+    let required = y_len.checked_add(uv_len.checked_mul(2)?)?;
+    if data.len() < required {
+        return None;
+    }
+
+    let u_offset = y_len;
+    let v_offset = y_len + uv_len;
+    let mut rgb = Vec::with_capacity(y_len.checked_mul(3)?);
+
+    for row in 0..h {
+        let y_row = row * w;
+        let uv_row = (row / 2) * uv_w;
+        for col in 0..w {
+            let y = data[y_row + col] as f32;
+            let uv_idx = uv_row + (col / 2);
+            let u = data[u_offset + uv_idx] as f32 - 128.0;
+            let v = data[v_offset + uv_idx] as f32 - 128.0;
+
+            let r = (y + 1.402 * v).round().clamp(0.0, 255.0) as u8;
+            let g = (y - 0.344_136 * u - 0.714_136 * v)
+                .round()
+                .clamp(0.0, 255.0) as u8;
+            let b = (y + 1.772 * u).round().clamp(0.0, 255.0) as u8;
+            rgb.push(r);
+            rgb.push(g);
+            rgb.push(b);
+        }
+    }
+
+    Some(rgb)
+}
+
+#[cfg_attr(not(target_os = "linux"), allow(dead_code))]
+fn decode_v4l_frame(fmt: V4lPixelFormat, width: u32, height: u32, data: &[u8]) -> Option<RawFrame> {
+    match fmt {
+        V4lPixelFormat::I420 => {
+            let rgb = decode_i420_to_rgb(width, height, data)?;
+            Some(RawFrame { width, height, rgb })
+        }
+        V4lPixelFormat::Nokhwa(frame_format) => {
+            let buffer = nokhwa::Buffer::new(Resolution::new(width, height), data, frame_format);
+            let img = buffer.decode_image::<RgbFormat>().ok()?;
+            let (w, h) = img.dimensions();
+            Some(RawFrame {
+                width: w,
+                height: h,
+                rgb: img.into_raw(),
+            })
+        }
+    }
+}
+
+fn parse_camera_override(raw: &str) -> Option<u32> {
+    let trimmed = raw.trim();
+    let numeric = trimmed.strip_prefix("/dev/video").unwrap_or(trimmed);
+    numeric.parse::<u32>().ok()
+}
+
+fn sort_camera_indices(indices: &mut [CameraIndex]) {
+    indices.sort_by(|a, b| match (a, b) {
+        (CameraIndex::Index(x), CameraIndex::Index(y)) => x.cmp(y),
+        (CameraIndex::Index(_), CameraIndex::String(_)) => CmpOrdering::Less,
+        (CameraIndex::String(_), CameraIndex::Index(_)) => CmpOrdering::Greater,
+        (CameraIndex::String(x), CameraIndex::String(y)) => x.cmp(y),
+    });
+}
+
 fn run_capture_thread(
     feed: CameraFeed,
     stop_flag: Arc<AtomicBool>,
     ready_tx: mpsc::SyncSender<Result<(), CameraError>>,
 ) {
-    let cameras = match nokhwa::query(ApiBackend::Auto) {
-        Ok(list) => list,
-        Err(err) => {
-            let _ = ready_tx.send(Err(classify_nokhwa_error(&err)));
-            return;
-        }
+    let override_idx = std::env::var("AZCII_CAMERA")
+        .ok()
+        .as_deref()
+        .and_then(parse_camera_override);
+
+    let candidate_indices = if let Some(idx) = override_idx {
+        vec![CameraIndex::Index(idx)]
+    } else {
+        let cameras = match nokhwa::query(ApiBackend::Auto) {
+            Ok(list) => list,
+            Err(err) => {
+                let _ = ready_tx.send(Err(classify_nokhwa_error(&err)));
+                return;
+            }
+        };
+
+        let mut indices: Vec<CameraIndex> =
+            cameras.into_iter().map(|cam| cam.index().clone()).collect();
+        sort_camera_indices(&mut indices);
+        indices
     };
 
-    let Some(first_camera) = cameras.into_iter().next() else {
+    if candidate_indices.is_empty() {
         let _ = ready_tx.send(Err(CameraError::NotFound));
         return;
-    };
+    }
 
     // Keep Camera creation, streaming, and drop on the same thread for Windows Media Foundation COM safety.
-    let mut camera = match open_camera_with_fallback(first_camera.index().clone()) {
-        Ok(cam) => cam,
-        Err(err) => {
-            let _ = ready_tx.send(Err(err));
+    let mut opened_camera: Option<Camera> = None;
+    let mut last_err: Option<CameraError> = None;
+
+    for idx in &candidate_indices {
+        match open_camera_with_fallback(idx.clone()) {
+            Ok(cam) => {
+                opened_camera = Some(cam);
+                break;
+            }
+            Err(CameraError::PermissionDenied) => {
+                let _ = ready_tx.send(Err(CameraError::PermissionDenied));
+                return;
+            }
+            Err(err) => {
+                last_err = Some(err);
+            }
+        }
+    }
+
+    let Some(mut camera) = opened_camera else {
+        #[cfg(target_os = "linux")]
+        {
+            if let Err(err) =
+                run_linux_v4l_fallback(&candidate_indices, &feed, &stop_flag, &ready_tx, last_err)
+            {
+                let _ = ready_tx.send(Err(err));
+            }
+            return;
+        }
+        #[cfg(not(target_os = "linux"))]
+        {
+            let _ = ready_tx.send(Err(last_err.unwrap_or_else(|| {
+                CameraError::OpenFailed("No compatible camera format found.".into())
+            })));
             return;
         }
     };
@@ -239,17 +384,153 @@ fn run_capture_thread(
     let _ = camera.stop_stream();
 }
 
+#[cfg(target_os = "linux")]
+fn select_v4l_format(dev: &v4l::Device) -> Result<(v4l::Format, V4lPixelFormat), CameraError> {
+    use v4l::{Format, video::Capture};
+
+    if let Ok(fmt) = dev.format()
+        && let Ok(code) = fmt.fourcc.str()
+        && let Some(pixel_fmt) = parse_v4l_fourcc(code)
+    {
+        return Ok((fmt, pixel_fmt));
+    }
+
+    let descriptors = dev
+        .enum_formats()
+        .map_err(|err| classify_error_message(&err.to_string()))?;
+
+    for desc in descriptors {
+        let Ok(code) = desc.fourcc.str() else {
+            continue;
+        };
+        if parse_v4l_fourcc(code).is_none() {
+            continue;
+        }
+        let requested = Format::new(PREFERRED_WIDTH, PREFERRED_HEIGHT, desc.fourcc);
+        if let Ok(actual) = dev.set_format(&requested)
+            && let Ok(actual_code) = actual.fourcc.str()
+            && let Some(pixel_fmt) = parse_v4l_fourcc(actual_code)
+        {
+            return Ok((actual, pixel_fmt));
+        }
+    }
+
+    Err(CameraError::OpenFailed(
+        "No compatible V4L2 pixel format found.".to_string(),
+    ))
+}
+
+#[cfg(target_os = "linux")]
+fn run_linux_v4l_fallback(
+    candidate_indices: &[CameraIndex],
+    feed: &CameraFeed,
+    stop_flag: &Arc<AtomicBool>,
+    ready_tx: &mpsc::SyncSender<Result<(), CameraError>>,
+    initial_err: Option<CameraError>,
+) -> Result<(), CameraError> {
+    use v4l::{Device, buffer::Type, io::traits::CaptureStream, prelude::MmapStream};
+
+    let mut last_err = initial_err;
+
+    for index in candidate_indices {
+        let CameraIndex::Index(idx) = index else {
+            continue;
+        };
+
+        let dev = match Device::new(*idx as usize) {
+            Ok(d) => d,
+            Err(err) => {
+                let classified = classify_error_message(&err.to_string());
+                if classified == CameraError::PermissionDenied {
+                    return Err(classified);
+                }
+                last_err = Some(classified);
+                continue;
+            }
+        };
+
+        // Avoid dev.params() and enum_frameintervals() because nokhwa rejects non-unit frame interval numerators.
+        let (fmt, pixel_fmt) = match select_v4l_format(&dev) {
+            Ok(pair) => pair,
+            Err(err) => {
+                if err == CameraError::PermissionDenied {
+                    return Err(err);
+                }
+                last_err = Some(err);
+                continue;
+            }
+        };
+
+        let mut stream = match MmapStream::new(&dev, Type::VideoCapture) {
+            Ok(s) => s,
+            Err(err) => {
+                let classified = classify_error_message(&err.to_string());
+                if classified == CameraError::PermissionDenied {
+                    return Err(classified);
+                }
+                last_err = Some(classified);
+                continue;
+            }
+        };
+
+        if ready_tx.send(Ok(())).is_err() {
+            return Ok(());
+        }
+
+        let mut consecutive_errors: u32 = 0;
+
+        while !stop_flag.load(Ordering::Relaxed) {
+            match stream.next() {
+                Ok((data, _meta)) => {
+                    if let Some(frame) = decode_v4l_frame(pixel_fmt, fmt.width, fmt.height, data) {
+                        consecutive_errors = 0;
+                        feed.store_latest(frame);
+                    } else {
+                        consecutive_errors += 1;
+                        if consecutive_errors >= MAX_CONSECUTIVE_ERRORS {
+                            feed.set_disconnected();
+                            break;
+                        }
+                        thread::sleep(ERROR_RETRY_DELAY);
+                    }
+                }
+                Err(_) => {
+                    consecutive_errors += 1;
+                    if consecutive_errors >= MAX_CONSECUTIVE_ERRORS {
+                        feed.set_disconnected();
+                        break;
+                    }
+                    thread::sleep(ERROR_RETRY_DELAY);
+                }
+            }
+        }
+
+        return Ok(());
+    }
+
+    Err(last_err.unwrap_or_else(|| {
+        CameraError::OpenFailed("No compatible V4L2 camera format found.".to_string())
+    }))
+}
+
 fn open_camera_with_fallback(index: CameraIndex) -> Result<Camera, CameraError> {
-    let preferred = CameraFormat::new(
+    let preferred_mjpeg = CameraFormat::new(
         Resolution::new(PREFERRED_WIDTH, PREFERRED_HEIGHT),
         FrameFormat::MJPEG,
         PREFERRED_FPS,
     );
+    let preferred_yuyv = CameraFormat::new(
+        Resolution::new(PREFERRED_WIDTH, PREFERRED_HEIGHT),
+        FrameFormat::YUYV,
+        PREFERRED_FPS,
+    );
 
     let candidates = [
-        RequestedFormatType::Exact(preferred),
-        RequestedFormatType::Closest(preferred),
+        RequestedFormatType::Exact(preferred_mjpeg),
+        RequestedFormatType::Closest(preferred_mjpeg),
+        RequestedFormatType::Closest(preferred_yuyv),
         RequestedFormatType::AbsoluteHighestFrameRate,
+        RequestedFormatType::AbsoluteHighestResolution,
         RequestedFormatType::None,
     ];
 
@@ -349,5 +630,81 @@ mod tests {
             classify_error_message("Device is busy"),
             CameraError::OpenFailed("Device is busy".to_string())
         );
+    }
+
+    #[test]
+    fn parse_camera_override_accepts_numeric_and_video_paths() {
+        assert_eq!(parse_camera_override("0"), Some(0));
+        assert_eq!(parse_camera_override(" 2 "), Some(2));
+        assert_eq!(parse_camera_override("/dev/video3"), Some(3));
+        assert_eq!(parse_camera_override(""), None);
+        assert_eq!(parse_camera_override("abc"), None);
+        assert_eq!(parse_camera_override("/dev/video"), None);
+    }
+
+    #[test]
+    fn sort_camera_indices_orders_numeric_before_string() {
+        let mut indices = vec![
+            CameraIndex::Index(2),
+            CameraIndex::String("a".to_string()),
+            CameraIndex::Index(0),
+            CameraIndex::Index(1),
+        ];
+        sort_camera_indices(&mut indices);
+        assert_eq!(
+            indices,
+            vec![
+                CameraIndex::Index(0),
+                CameraIndex::Index(1),
+                CameraIndex::Index(2),
+                CameraIndex::String("a".to_string()),
+            ]
+        );
+    }
+
+    #[test]
+    fn parse_v4l_fourcc_recognizes_supported_formats() {
+        assert_eq!(
+            parse_v4l_fourcc("YUYV"),
+            Some(V4lPixelFormat::Nokhwa(FrameFormat::YUYV))
+        );
+        assert_eq!(
+            parse_v4l_fourcc("MJPG"),
+            Some(V4lPixelFormat::Nokhwa(FrameFormat::MJPEG))
+        );
+        assert_eq!(parse_v4l_fourcc("YU12"), Some(V4lPixelFormat::I420));
+        assert_eq!(parse_v4l_fourcc("I420"), Some(V4lPixelFormat::I420));
+        assert_eq!(
+            parse_v4l_fourcc("NV12"),
+            Some(V4lPixelFormat::Nokhwa(FrameFormat::NV12))
+        );
+        assert_eq!(
+            parse_v4l_fourcc("RGB3"),
+            Some(V4lPixelFormat::Nokhwa(FrameFormat::RAWRGB))
+        );
+        assert_eq!(
+            parse_v4l_fourcc("BGR3"),
+            Some(V4lPixelFormat::Nokhwa(FrameFormat::RAWBGR))
+        );
+        assert_eq!(
+            parse_v4l_fourcc("GRAY"),
+            Some(V4lPixelFormat::Nokhwa(FrameFormat::GRAY))
+        );
+        assert_eq!(parse_v4l_fourcc("H264"), None);
+    }
+
+    #[test]
+    fn decode_i420_to_rgb_decodes_neutral_and_rejects_short_buffer() {
+        let data = vec![128u8; 4 + 1 + 1];
+        let rgb = decode_i420_to_rgb(2, 2, &data).expect("valid 2x2 I420 frame should decode");
+        assert_eq!(rgb.len(), 12);
+        for pixel in rgb.as_chunks::<3>().0 {
+            assert!((i16::from(pixel[0]) - 128).abs() <= 1);
+            assert!((i16::from(pixel[1]) - 128).abs() <= 1);
+            assert!((i16::from(pixel[2]) - 128).abs() <= 1);
+        }
+
+        assert_eq!(decode_i420_to_rgb(2, 2, &[128; 5]), None);
+        assert_eq!(decode_i420_to_rgb(0, 2, &data), None);
     }
 }
