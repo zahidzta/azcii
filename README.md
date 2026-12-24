@@ -124,11 +124,11 @@ cargo test
 cargo build --release
 ```
 
-To publish a release on GitHub, push a semantic version tag (e.g. `v0.1.0`):
+To publish a release on GitHub, push a semantic version tag (e.g. `v1.0.0`):
 
 ```bash
-git tag v0.1.0
-git push origin v0.1.0
+git tag v1.0.0
+git push origin v1.0.0
 ```
 
 Optionally, configure a Homebrew tap in `dist-workspace.toml` and run `dist generate` to generate `cargo-dist` shell, PowerShell, and Homebrew installer scripts.

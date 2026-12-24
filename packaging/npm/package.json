@@ -1,6 +1,6 @@
 {
   "name": "azcii",
-  "version": "0.1.0",
+  "version": "1.0.0",
   "description": "A terminal camera that renders your webcam feed as live ASCII art.",
   "license": "MIT",
   "homepage": "https://zahidzta.github.io/azcii/",
