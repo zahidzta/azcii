@@ -1,12 +1,12 @@
 {
-    "version": "0.1.0",
+    "version": "1.0.0",
     "description": "A terminal camera that renders your webcam feed as live ASCII art.",
     "homepage": "https://zahidzta.github.io/azcii/",
     "license": "MIT",
     "architecture": {
         "64bit": {
-            "url": "https://github.com/zahidzta/azcii/releases/download/v0.1.0/azcii-x86_64-pc-windows-msvc.zip",
-            "hash": "2aaed35bf38197ee82c8129eb46ba08edb98bc52567cb723ff74d47ba9218852"
+            "url": "https://github.com/zahidzta/azcii/releases/download/v1.0.0/azcii-x86_64-pc-windows-msvc.zip",
+            "hash": "6d2ccf5267e4139a70bbdf01758f7941a3ae286dc8a6efbaf70748d23187dc6b"
         }
     },
     "bin": "azcii.exe",
