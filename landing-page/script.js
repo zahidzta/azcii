@@ -20,6 +20,7 @@
       "nav.skip": "Skip to content",
       "nav.primaryAria": "Primary navigation",
       "nav.homeAria": "azcii home",
+      "nav.web": "Web",
       "nav.about": "About",
       "nav.workflow": "Workflow",
       "nav.videos": "Videos",
@@ -54,6 +55,13 @@
         "Video recorded with azcii. azcii captures real colors and renders them live in the terminal.",
       "hero.videoAria": "Open color terminal video preview",
       "os.all": "ALL OS",
+
+      "web.badge": "BROWSER · LIVE",
+      "web.title": "Try azcii on the web",
+      "web.body": "azcii is now available on the web.",
+      "web.note":
+        "Live webcam ASCII, photo & video export, built-in .cast/.txt player, and dark/light mode — no install needed.",
+      "web.cta": "Open azcii web ↗",
 
       "about.rail": "WHAT IS AZCII",
       "about.title": "WHY AZCII?",
@@ -123,6 +131,7 @@
       "nav.skip": "Ir al contenido",
       "nav.primaryAria": "Navegación principal",
       "nav.homeAria": "Inicio de azcii",
+      "nav.web": "Web",
       "nav.about": "Acerca",
       "nav.workflow": "Flujo",
       "nav.videos": "Videos",
@@ -157,6 +166,13 @@
         "Video grabado con azcii. azcii es capaz de capturar colores y mostrarlos en terminal.",
       "hero.videoAria": "Abrir vista previa del video a color en terminal",
       "os.all": "TODOS",
+
+      "web.badge": "NAVEGADOR · VIVO",
+      "web.title": "Prueba azcii en web",
+      "web.body": "Ahora azcii está disponible en web",
+      "web.note":
+        "Cámara ASCII en vivo, exportación de foto y video, visor .cast/.txt integrado y modo oscuro/claro — sin instalar nada.",
+      "web.cta": "Abrir azcii web ↗",
 
       "about.rail": "QUÉ ES AZCII",
       "about.title": "¿POR QUÉ AZCII?",

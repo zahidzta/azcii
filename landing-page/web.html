@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>azcii web — Browser ASCII Camera</title>
+  <meta name="description" content="Run azcii live in your browser. Webcam to ASCII, PNG/MP4/cast/txt export, and built-in .cast/.txt player.">
+  <meta name="theme-color" content="#101014">
+  <link rel="icon" type="image/png" href="media/azcii.png">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+
+  <script>
+    (function () {
+      try {
+        var saved = window.localStorage.getItem("azcii_web_theme");
+        var theme = saved === "light" ? "light" : "dark";
+        document.documentElement.setAttribute("data-theme", theme);
+      } catch (_) {
+        document.documentElement.setAttribute("data-theme", "dark");
+      }
+    })();
+  </script>
+
+  <link rel="stylesheet" href="web.css">
+  <script defer src="web-core.js"></script>
+  <script defer src="web.js"></script>
+</head>
+<body>
+  <div class="web-app" id="web-app">
+    <!-- Fixed-size top utility bar (NEVER scales with ASCII zoom) -->
+    <header class="web-topbar" id="web-topbar">
+      <div class="topbar-left">
+        <a
+          href="index.html"
+          id="btn-back"
+          class="top-btn top-btn-back"
+          aria-label="Back to landing page"
+          title="Back to landing page"
+        >&#8592;</a>
+      </div>
+
+      <div class="topbar-right">
+        <div class="zoom-controls" role="group" aria-label="ASCII zoom controls">
+          <button
+            type="button"
+            id="btn-zoom-out"
+            class="top-btn"
+            aria-label="Zoom out"
+            title="Zoom out (Ctrl -)"
+          >-</button>
+          <button
+            type="button"
+            id="btn-zoom-reset"
+            class="top-btn top-btn-readout"
+            aria-label="Reset zoom"
+            title="Reset zoom (Ctrl 0)"
+          >100%</button>
+          <button
+            type="button"
+            id="btn-zoom-in"
+            class="top-btn"
+            aria-label="Zoom in"
+            title="Zoom in (Ctrl +)"
+          >+</button>
+        </div>
+
+        <button
+          type="button"
+          id="btn-theme"
+          class="top-btn top-btn-theme"
+          aria-label="Switch theme"
+          title="Switch dark / light theme"
+        >Light</button>
+      </div>
+    </header>
+
+    <!-- Main borderless terminal viewport -->
+    <main class="terminal-stage" id="terminal-stage">
+      <canvas id="ascii-canvas" aria-label="ASCII viewport"></canvas>
+      <div id="stage-overlay" class="stage-overlay" hidden></div>
+
+      <!-- Hidden camera, file picker, and mobile-friendly filename proxy input -->
+      <video id="webcam-video" autoplay playsinline muted hidden></video>
+      <input type="file" id="open-file-input" accept=".cast,.txt" hidden>
+      <input
+        type="text"
+        id="filename-proxy-input"
+        class="sr-input"
+        autocomplete="off"
+        autocorrect="off"
+        autocapitalize="off"
+        spellcheck="false"
+        aria-label="File name"
+      >
+    </main>
+
+    <!-- Fixed-size bottom CLI menu bar (NEVER scales with ASCII zoom) -->
+    <footer class="cli-bar" id="cli-bar" role="toolbar" aria-label="azcii controls"></footer>
+  </div>
+</body>
+</html>

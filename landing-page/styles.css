@@ -921,6 +921,75 @@ kbd {
   margin-bottom: 24px;
 }
 
+/* ==================== AZCII WEB LAUNCH BANNER ==================== */
+.web-section {
+  padding: 56px 0;
+}
+
+.web-frame {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 32px;
+  padding: 34px 36px;
+  background: var(--bg-charcoal);
+}
+
+.web-content {
+  min-width: 0;
+  max-width: 66ch;
+}
+
+.web-eyebrow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 16px;
+}
+
+.web-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  border: 1px solid var(--line-mid);
+  background: var(--bg-black);
+  font-family: var(--font-mono);
+  font-size: 0.64rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--fg-white);
+}
+
+.web-lead {
+  margin: 0 0 8px;
+  font-size: 1.08rem;
+  font-weight: 500;
+  color: var(--fg-white);
+}
+
+.web-note {
+  margin: 0;
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  line-height: 1.55;
+  color: var(--fg-muted);
+}
+
+.web-actions {
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+}
+
+.web-cta {
+  padding: 13px 24px;
+  font-size: 0.84rem;
+}
+
 /* ==================== 01 ABOUT (EX8 SPLIT + PIXEL STATS) ==================== */
 .about-split {
   display: grid;
@@ -1671,6 +1740,11 @@ kbd {
 
 /* ==================== RESPONSIVE ==================== */
 @media (max-width: 1024px) {
+  .web-frame {
+    padding: 30px 28px;
+    gap: 24px;
+  }
+
   .about-split {
     grid-template-columns: 1fr;
   }
@@ -1720,6 +1794,11 @@ kbd {
 }
 
 @media (max-width: 860px) {
+  .web-frame {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
   .main-nav,
   .header-gh {
     display: none;
@@ -1769,6 +1848,20 @@ kbd {
 
   .section {
     padding: 56px 0;
+  }
+
+  .web-section {
+    padding: 44px 0;
+  }
+
+  .web-frame {
+    padding: 24px 18px;
+    gap: 20px;
+  }
+
+  .web-actions,
+  .web-cta {
+    width: 100%;
   }
 
   .hero {

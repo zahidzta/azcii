@@ -1,0 +1,387 @@
+/* ==========================================================================
+   azcii web — Borderless Terminal UI
+   Monochrome chrome, fixed 14px top/bottom bars, zoomable ASCII viewport only
+   ========================================================================== */
+
+:root {
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  --ui-font-size: 14px;
+  --ascii-font-size: 14px;
+
+  /* Default: Dark theme matching src/media.rs */
+  --bg: #101014;
+  --fg: #ebebeb;
+  --fg-muted: #8a8a94;
+  --hover-bg: rgba(255, 255, 255, 0.08);
+  --active-bg: rgba(255, 255, 255, 0.14);
+  --border-subtle: rgba(255, 255, 255, 0.12);
+  --rec-red: #f14c4c;
+  color-scheme: dark;
+}
+
+:root[data-theme="light"] {
+  --bg: #f7f7f5;
+  --fg: #141418;
+  --fg-muted: #64646e;
+  --hover-bg: rgba(0, 0, 0, 0.07);
+  --active-bg: rgba(0, 0, 0, 0.13);
+  --border-subtle: rgba(0, 0, 0, 0.12);
+  --rec-red: #dc2626;
+  color-scheme: light;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background-color: var(--bg);
+  color: var(--fg);
+  font-family: var(--font-mono);
+  font-size: var(--ui-font-size);
+  line-height: 1.4;
+  -webkit-font-smoothing: antialiased;
+}
+
+button,
+a {
+  font-family: var(--font-mono);
+  font-size: var(--ui-font-size);
+  line-height: 1.4;
+  color: inherit;
+  text-decoration: none;
+  background: none;
+  border: 0;
+  padding: 0;
+  cursor: pointer;
+}
+
+:focus-visible {
+  outline: 1px solid var(--fg);
+  outline-offset: 2px;
+}
+
+.web-app {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  height: 100vh;
+  height: 100dvh;
+  background-color: var(--bg);
+  color: var(--fg);
+  overflow: hidden;
+}
+
+/* ==================== TOP UTILITY BAR (LOCKED 14px) ==================== */
+.web-topbar {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 6px 12px;
+  font-size: var(--ui-font-size);
+  line-height: 1;
+  user-select: none;
+  z-index: 10;
+}
+
+.topbar-left,
+.topbar-right,
+.zoom-controls {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.topbar-right {
+  gap: 10px;
+}
+
+.top-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 28px;
+  height: 26px;
+  padding: 0 8px;
+  font-size: var(--ui-font-size);
+  color: var(--fg-muted);
+  border-radius: 3px;
+  transition: background-color 0.1s ease, color 0.1s ease;
+}
+
+.top-btn:hover,
+.top-btn:focus-visible {
+  background-color: var(--hover-bg);
+  color: var(--fg);
+}
+
+.top-btn:active {
+  background-color: var(--active-bg);
+}
+
+.top-btn-back {
+  font-size: 16px;
+  padding: 0 8px;
+}
+
+.top-btn-readout {
+  min-width: 48px;
+  font-size: 12px;
+  color: var(--fg-muted);
+}
+
+.top-btn-theme {
+  font-size: 13px;
+  padding: 0 9px;
+  border: 1px solid var(--border-subtle);
+}
+
+/* ==================== TERMINAL STAGE ==================== */
+.terminal-stage {
+  position: relative;
+  flex: 1 1 auto;
+  min-height: 0;
+  width: 100%;
+  overflow: hidden;
+  background-color: var(--bg);
+}
+
+.terminal-stage.is-drag-over::after {
+  content: "Drop .cast or .txt file to open";
+  position: absolute;
+  inset: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px dashed var(--fg);
+  background-color: var(--bg);
+  color: var(--fg);
+  font-size: var(--ui-font-size);
+  opacity: 0.92;
+  pointer-events: none;
+  z-index: 20;
+}
+
+#ascii-canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+#ascii-canvas[hidden] {
+  display: none;
+}
+
+.stage-overlay {
+  position: absolute;
+  inset: 0;
+  padding: 4px 12px;
+  overflow: auto;
+  background-color: var(--bg);
+  color: var(--fg);
+  font-size: var(--ui-font-size);
+  line-height: 1.45;
+  white-space: pre-wrap;
+}
+
+.stage-overlay[hidden] {
+  display: none;
+}
+
+/* Plain CLI placeholder & messages */
+.cli-message {
+  margin: 0;
+  font-size: var(--ui-font-size);
+  color: var(--fg);
+}
+
+.cli-message-muted {
+  color: var(--fg-muted);
+}
+
+.cli-inline-btn {
+  display: inline-block;
+  margin-top: 8px;
+  padding: 2px 6px;
+  color: var(--fg);
+  border-radius: 2px;
+}
+
+.cli-inline-btn:hover,
+.cli-inline-btn:focus-visible {
+  background-color: var(--hover-bg);
+}
+
+/* Plain .txt viewer scales with zoom */
+.txt-viewer {
+  margin: 0;
+  font-family: var(--font-mono);
+  font-size: var(--ascii-font-size);
+  line-height: 1.2;
+  white-space: pre;
+  color: var(--fg);
+}
+
+/* FileName screen (borderless terminal layout, locked 14px) */
+.filename-screen,
+.saving-screen {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  font-size: var(--ui-font-size);
+  line-height: 1.5;
+  white-space: pre;
+}
+
+.cli-row {
+  min-height: 1.5em;
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+}
+
+.cli-row-spacer {
+  height: 1.2em;
+}
+
+.cli-name-trigger {
+  display: inline-flex;
+  align-items: center;
+  padding: 1px 4px;
+  margin-left: -4px;
+  border-radius: 2px;
+  white-space: pre;
+}
+
+.cli-name-trigger:hover {
+  background-color: var(--hover-bg);
+}
+
+.cli-cursor {
+  display: inline-block;
+  animation: cli-blink 1s steps(1, end) infinite;
+}
+
+@keyframes cli-blink {
+  0%, 49% { opacity: 1; }
+  50%, 100% { opacity: 0; }
+}
+
+.cli-format-btn {
+  display: inline-block;
+  padding: 1px 4px;
+  border-radius: 2px;
+  white-space: pre;
+}
+
+.cli-format-btn:hover,
+.cli-format-btn:focus-visible {
+  background-color: var(--hover-bg);
+}
+
+.cli-error-line {
+  color: var(--rec-red);
+  white-space: pre-wrap;
+}
+
+.sr-input {
+  position: fixed;
+  top: 0;
+  left: -9999px;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+  pointer-events: none;
+}
+
+/* ==================== BOTTOM CLI BAR (LOCKED 14px) ==================== */
+.cli-bar {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  gap: 0;
+  padding: 6px 12px 10px;
+  font-size: var(--ui-font-size);
+  line-height: 1.4;
+  white-space: pre;
+  overflow-x: auto;
+  overflow-y: hidden;
+  scrollbar-width: none;
+  user-select: none;
+  background-color: var(--bg);
+  color: var(--fg);
+}
+
+.cli-bar::-webkit-scrollbar {
+  display: none;
+}
+
+.cli-item {
+  display: inline-block;
+  padding: 2px 4px;
+  margin-right: 10px;
+  font-size: var(--ui-font-size);
+  white-space: pre;
+  border-radius: 2px;
+  color: var(--fg);
+  transition: background-color 0.08s ease;
+}
+
+.cli-item:hover,
+.cli-item:focus-visible {
+  background-color: var(--hover-bg);
+}
+
+.cli-item:active {
+  background-color: var(--active-bg);
+}
+
+.cli-item-tight {
+  margin-right: 4px;
+}
+
+.cli-static {
+  display: inline-block;
+  padding: 2px 0;
+  font-size: var(--ui-font-size);
+  white-space: pre;
+  color: var(--fg);
+}
+
+.cli-static-gap {
+  margin-right: 16px;
+}
+
+.rec-dot-cli {
+  color: var(--rec-red);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cli-cursor {
+    animation: none;
+  }
+}
+
+@media (max-width: 640px) {
+  .web-topbar {
+    padding: 6px 8px;
+  }
+
+  .stage-overlay {
+    padding: 4px 8px;
+  }
+
+  .cli-bar {
+    padding: 6px 8px 10px;
+  }
+}
