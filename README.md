@@ -1,6 +1,8 @@
-# azcii
+# <img src="landing-page/media/azcii.png" alt="azcii logo" width="40" align="middle" /> azcii
 
 A terminal camera that renders your webcam feed as live ASCII art. Take photos, record videos, and play them back right inside the terminal.
+
+![azcii demo](landing-page/media/main-video.gif)
 
 **[Live Landing Page](https://zahidzta.github.io/azcii/)**
 

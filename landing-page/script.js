@@ -1,10 +1,9 @@
 /* ==========================================================================
    azcii Landing Page — Interactive Controller
    - Bilingual EN / ES auto-detection + localStorage persistence
-   - Hero quick-start tabs & clipboard copy with file:// fallback
-   - Subtle stop-motion hero ASCII frame ticker (respects reduced motion)
+   - Hero quick-start tabs with OS auto-detection + clipboard copy (file:// safe)
    - Stepped scroll reveals with anchor-jump & passive scroll coverage
-   - Monochrome lightbox modal supporting placeholder slots and real media
+   - Pure-white editorial lightbox supporting single media, 0.5s dual pairs, and slots
    ========================================================================== */
 
 (function () {
@@ -16,14 +15,12 @@
     en: {
       "meta.title": "azcii — Terminal ASCII Camera",
       "meta.description":
-        "Terminal webcam in live ASCII art. Capture photos, record MP4/cast videos, and replay inside your shell.",
+        "Webcam rendered in live ASCII inside your terminal. Capture photos, record MP4 and asciicast videos, and play them back natively.",
 
       "nav.skip": "Skip to content",
       "nav.primaryAria": "Primary navigation",
       "nav.homeAria": "azcii home",
       "nav.about": "About",
-      "nav.devices": "Devices",
-      "nav.install": "Install",
       "nav.workflow": "Workflow",
       "nav.videos": "Videos",
       "nav.photos": "Photos",
@@ -38,138 +35,95 @@
       "copy.copied": "Copied",
       "copy.aria": "Copy command",
 
-      "hero.kicker": "TERMINAL CAMERA // RUST v0.1.0",
-      "hero.titleLine1": "Webcam",
-      "hero.titleSerif": "in live",
-      "hero.titleLine2": "ASCII.",
-      "hero.subtitle": "Photos, videos, and playback inside your terminal.",
+      "hero.titlePre": "LIVE",
+      "hero.titlePost": "ASCII",
+      "hero.titleSub": "TERMINAL CAMERA",
+      "hero.subtitle": "Webcam to terminal. Photos, MP4, cast, built-in player.",
+      "hero.platformsAria": "Supported operating systems",
       "hero.quickLabel": "Quick install",
-      "hero.tabHomebrew": "Homebrew",
-      "hero.tabNpm": "npm",
-      "hero.tabPowerShell": "PowerShell",
-      "hero.tabScoop": "Scoop",
-      "hero.tabCargo": "Cargo",
       "hero.tabSource": "Source",
       "hero.releasesLink": "Releases",
       "hero.installLabel": "INSTALL",
+      "hero.npxLabel": "NO INSTALL",
+      "hero.linuxDepsLabel": "LINUX DEPS",
       "hero.runLabel": "RUN",
-      "hero.ctaGallery": "Galleries",
-      "hero.ctaInstall": "Install Guide",
-      "hero.hudRec": "REC",
-      "hero.hudFps": "06 FPS",
-      "hero.hudMinTerm": "40x15 MIN",
-      "hero.hudRatio": "2:1 ASPECT",
+      "hero.videoPill": "COLOR · TERMINAL",
+      "hero.videoLive": "LIVE",
+      "hero.videoTitle": "Color Terminal Capture",
+      "hero.videoCaption":
+        "Video recorded with azcii. azcii captures real colors and renders them live in the terminal.",
+      "hero.videoAria": "Open color terminal video preview",
+      "os.all": "ALL OS",
 
-      "about.eyebrow": "01 // AZCII",
-      "about.title": "Terminal darkroom",
-      "about.titleAccent": "camera.",
-      "about.sub": "Live ASCII webcam in Rust. Zero external players.",
-      "about.f1Tag": "LIVE FEED",
-      "about.f1Title": "ASCII Webcam",
-      "about.f1Cap": "Mirrored · Truecolor · 256-color",
-      "about.f2Tag": "TIMER",
-      "about.f2Title": "Self-Timer",
-      "about.f2Cap": "Hands-free photo & video",
-      "about.f3Tag": "EXPORT",
-      "about.f3Title": "Multi-Format",
-      "about.f3Cap": "H.264 1080p · Background save",
-      "about.f4Tag": "PLAYER",
-      "about.f4Title": "Built-in Viewer",
-      "about.f4Cap": "Replay without asciinema",
+      "about.rail": "WHAT IS AZCII",
+      "about.title": "WHY AZCII?",
+      "about.body":
+        "Native Rust webcam camera rendered directly inside your shell — zero external players.",
+      "about.s1Label": "Render",
+      "about.s1Val": "Truecolor / 256 · 2:1 ratio",
+      "about.s2Label": "Timer",
+      "about.s2Val": "0s · 3s · 5s · 10s",
+      "about.s3Label": "Export",
+      "about.s3Val": "PNG · MP4 · CAST · TXT",
+      "about.s4Label": "Player",
+      "about.s4Val": "Built-in .cast & .txt",
+      "about.stat1": "export formats",
+      "about.stat2": "desktop OS",
+      "about.stat3": "min terminal",
+      "about.stat4": "extra players",
 
-      "devices.eyebrow": "02 // DEVICES",
-      "devices.title": "Native on",
-      "devices.titleAccent": "every OS.",
-      "devices.linuxCap": "V4L2 · Native binary",
-      "devices.macCap": "AVFoundation · Apple & Intel",
-      "devices.winCap": "MSMF · azcii.exe",
-      "devices.specTerm": "40×15 MIN TERMINAL",
-      "devices.specCam": "ANY WEBCAM",
-      "devices.specBin": "RUST BINARY",
-      "devices.specLic": "MIT LICENSE",
-
-      "install.eyebrow": "03 // INSTALL",
-      "install.title": "Setup in",
-      "install.titleAccent": "seconds.",
-      "install.videoTitle": "Install Tutorial",
-      "install.videoSub": "Linux · macOS · Windows",
-      "install.videoAria": "Preview install tutorial video",
-      "install.tabsAria": "Install methods",
-      "install.tabHomebrew": "Homebrew",
-      "install.tabNpm": "npm",
-      "install.tabPowerShell": "PowerShell",
-      "install.tabScoop": "Scoop",
-      "install.tabReleases": "Releases",
-      "install.tabCargo": "Cargo",
-      "install.tabSource": "Source",
-      "install.releasesCta": "Download Binary",
-      "install.linuxNote": "LINUX SOURCE DEPS",
-
-      "workflow.eyebrow": "04 // WORKFLOW",
-      "workflow.title": "Launch to",
-      "workflow.titleAccent": "replay.",
+      "workflow.title": "WORKFLOW",
       "workflow.videoTitle": "Usage Walkthrough",
       "workflow.videoSub": "Run · Frame · Shoot · Replay",
       "workflow.videoAria": "Preview workflow video",
-      "workflow.s1Title": "Run",
-      "workflow.s1Cap": "$ azcii",
-      "workflow.s2Title": "Frame",
-      "workflow.s2Cap": "Timer & Color",
-      "workflow.s3Title": "Shoot",
-      "workflow.s3Cap": "Photo or Video",
-      "workflow.s4Title": "Replay",
-      "workflow.s4Cap": "Open [/] [>] [=]",
       "workflow.keyMode": "Mode",
       "workflow.keyCapture": "Capture",
       "workflow.keyPlay": "Play / Pause",
       "workflow.keyQuit": "Quit",
 
-      "videos.eyebrow": "05 // VIDEOS",
-      "videos.title": "Motion in",
-      "videos.titleAccent": "ASCII.",
-      "videos.v1Title": "Live Capture",
-      "videos.v2Title": "Truecolor vs Mono",
-      "videos.v3Title": "Self-Timer Clip",
-      "videos.v4Title": "Cast Playback",
+      "videos.title": "VIDEO GALLERY",
+      "videos.v1Title": "Monochrome Capture",
+      "videos.v1Sub": "Black & white ASCII video recorded with azcii",
       "videos.openAria": "Open video preview",
-      "videos.slotBadge": "16:9 Video Capture",
 
-      "photos.eyebrow": "06 // PHOTOS",
-      "photos.title": "Still",
-      "photos.titleAccent": "contact sheet.",
-      "photos.p1Title": "Mono Portrait",
-      "photos.p2Title": "Truecolor Frame",
-      "photos.p3Title": "Plain Text",
-      "photos.p4Title": "256-Color Study",
-      "photos.p5Title": "5s Snapshot",
-      "photos.p6Title": "File Browser",
+      "photos.title": "PHOTO GALLERY",
+      "photos.p9Title": "Featured Frame",
+      "photos.p9Sub": "16:9 ASCII photograph captured with azcii",
+      "photos.pairATitle": "Dual Frame I",
+      "photos.pairBTitle": "Dual Frame II",
+      "photos.pairCTitle": "Dual Frame III",
+      "photos.pairSub": "Two-frame stop-motion pair alternating every 0.5s",
+      "photos.p1Title": "Still 01",
+      "photos.p2Title": "Still 02",
+      "photos.p10Title": "Still 10",
+      "photos.singleSub": "16:9 ASCII still photograph captured with azcii",
       "photos.openAria": "Open photo preview",
-      "photos.slotBadge": "4:3 Still Frame",
 
-      "lightbox.closeAria": "Close preview",
+      "lightbox.goBack": "[ GO BACK ]",
       "lightbox.prevAria": "Previous",
       "lightbox.nextAria": "Next",
+      "lightbox.typeVideo": "VIDEO",
+      "lightbox.typePhoto": "PHOTO",
+      "lightbox.pairDisclaimer":
+        "This sequence was created purely for visual showcase and cannot be generated with azcii.",
       "lightbox.placeholderBadge": "MEDIA SLOT",
       "lightbox.placeholderVideoHint":
         "Set data-media-src=\"media/clip.mp4\" on this card or insert a <video> tag.",
       "lightbox.placeholderPhotoHint":
         "Set data-media-src=\"media/photo.png\" on this card or insert an <img> tag.",
 
-      "footer.releases": "Releases",
-      "footer.license": "MIT · Rust"
+      "footer.license": "azcii · MIT License"
     },
 
     es: {
       "meta.title": "azcii — Cámara ASCII de Terminal",
       "meta.description":
-        "Webcam en arte ASCII en vivo desde tu terminal. Captura fotos, graba MP4/cast y reproduce en consola.",
+        "Webcam renderizada en arte ASCII en vivo dentro de tu terminal. Captura fotos, graba MP4 o asciicast y reprodúcelo nativamente.",
 
       "nav.skip": "Ir al contenido",
       "nav.primaryAria": "Navegación principal",
       "nav.homeAria": "Inicio de azcii",
       "nav.about": "Acerca",
-      "nav.devices": "Sistemas",
-      "nav.install": "Instalar",
       "nav.workflow": "Flujo",
       "nav.videos": "Videos",
       "nav.photos": "Fotos",
@@ -184,125 +138,84 @@
       "copy.copied": "Copiado",
       "copy.aria": "Copiar comando",
 
-      "hero.kicker": "CÁMARA TERMINAL // RUST v0.1.0",
-      "hero.titleLine1": "Webcam",
-      "hero.titleSerif": "en vivo",
-      "hero.titleLine2": "en ASCII.",
-      "hero.subtitle": "Fotos, videos y reproducción dentro de tu terminal.",
+      "hero.titlePre": "EN VIVO",
+      "hero.titlePost": "ASCII",
+      "hero.titleSub": "CÁMARA TERMINAL",
+      "hero.subtitle": "Webcam a terminal. Fotos, MP4, cast y reproductor nativo.",
+      "hero.platformsAria": "Sistemas operativos compatibles",
       "hero.quickLabel": "Instalación rápida",
-      "hero.tabHomebrew": "Homebrew",
-      "hero.tabNpm": "npm",
-      "hero.tabPowerShell": "PowerShell",
-      "hero.tabScoop": "Scoop",
-      "hero.tabCargo": "Cargo",
       "hero.tabSource": "Código",
       "hero.releasesLink": "Releases",
       "hero.installLabel": "INSTALAR",
+      "hero.npxLabel": "SIN INSTALAR",
+      "hero.linuxDepsLabel": "DEPS LINUX",
       "hero.runLabel": "USAR",
-      "hero.ctaGallery": "Galerías",
-      "hero.ctaInstall": "Guía de Instalación",
-      "hero.hudRec": "REC",
-      "hero.hudFps": "06 FPS",
-      "hero.hudMinTerm": "40x15 MÍN",
-      "hero.hudRatio": "ASPECTO 2:1",
+      "hero.videoPill": "COLOR · TERMINAL",
+      "hero.videoLive": "VIVO",
+      "hero.videoTitle": "Captura a Color en Terminal",
+      "hero.videoCaption":
+        "Video grabado con azcii. azcii es capaz de capturar colores y mostrarlos en terminal.",
+      "hero.videoAria": "Abrir vista previa del video a color en terminal",
+      "os.all": "TODOS",
 
-      "about.eyebrow": "01 // AZCII",
-      "about.title": "Cámara oscura",
-      "about.titleAccent": "en consola.",
-      "about.sub": "Webcam ASCII en vivo con Rust. Sin reproductores externos.",
-      "about.f1Tag": "EN VIVO",
-      "about.f1Title": "Webcam ASCII",
-      "about.f1Cap": "Espejo · Truecolor · 256 colores",
-      "about.f2Tag": "TEMPORIZADOR",
-      "about.f2Title": "Cuenta Regresiva",
-      "about.f2Cap": "Foto y video manos libres",
-      "about.f3Tag": "EXPORTAR",
-      "about.f3Title": "Multiformato",
-      "about.f3Cap": "H.264 1080p · Guardado en hilo",
-      "about.f4Tag": "REPRODUCTOR",
-      "about.f4Title": "Visor Nativo",
-      "about.f4Cap": "Reproduce sin asciinema",
+      "about.rail": "QUÉ ES AZCII",
+      "about.title": "¿POR QUÉ AZCII?",
+      "about.body":
+        "Cámara webcam nativa en Rust renderizada en tu consola — sin reproductores externos.",
+      "about.s1Label": "Render",
+      "about.s1Val": "Truecolor / 256 · aspecto 2:1",
+      "about.s2Label": "Timer",
+      "about.s2Val": "0s · 3s · 5s · 10s",
+      "about.s3Label": "Exportar",
+      "about.s3Val": "PNG · MP4 · CAST · TXT",
+      "about.s4Label": "Visor",
+      "about.s4Val": ".cast y .txt integrados",
+      "about.stat1": "formatos",
+      "about.stat2": "sistemas OS",
+      "about.stat3": "terminal mín.",
+      "about.stat4": "apps extra",
 
-      "devices.eyebrow": "02 // SISTEMAS",
-      "devices.title": "Nativo en",
-      "devices.titleAccent": "cada OS.",
-      "devices.linuxCap": "V4L2 · Binario nativo",
-      "devices.macCap": "AVFoundation · Apple e Intel",
-      "devices.winCap": "MSMF · azcii.exe",
-      "devices.specTerm": "TERMINAL 40×15 MÍN",
-      "devices.specCam": "CUALQUIER WEBCAM",
-      "devices.specBin": "BINARIO RUST",
-      "devices.specLic": "LICENCIA MIT",
-
-      "install.eyebrow": "03 // INSTALAR",
-      "install.title": "Listo en",
-      "install.titleAccent": "segundos.",
-      "install.videoTitle": "Tutorial de Instalación",
-      "install.videoSub": "Linux · macOS · Windows",
-      "install.videoAria": "Ver espacio del tutorial de instalación",
-      "install.tabsAria": "Métodos de instalación",
-      "install.tabHomebrew": "Homebrew",
-      "install.tabNpm": "npm",
-      "install.tabPowerShell": "PowerShell",
-      "install.tabScoop": "Scoop",
-      "install.tabReleases": "Releases",
-      "install.tabCargo": "Cargo",
-      "install.tabSource": "Código",
-      "install.releasesCta": "Descargar Binario",
-      "install.linuxNote": "DEPS LINUX (CÓDIGO)",
-
-      "workflow.eyebrow": "04 // FLUJO",
-      "workflow.title": "De ejecutar a",
-      "workflow.titleAccent": "reproducir.",
+      "workflow.title": "FLUJO DE USO",
       "workflow.videoTitle": "Demostración de Uso",
       "workflow.videoSub": "Ejecuta · Encuadra · Captura · Reproduce",
-      "workflow.videoAria": "Ver espacio del video de flujo",
-      "workflow.s1Title": "Ejecuta",
-      "workflow.s1Cap": "$ azcii",
-      "workflow.s2Title": "Encuadra",
-      "workflow.s2Cap": "Timer y Color",
-      "workflow.s3Title": "Captura",
-      "workflow.s3Cap": "Foto o Video",
-      "workflow.s4Title": "Reproduce",
-      "workflow.s4Cap": "Abrir [/] [>] [=]",
+      "workflow.videoAria": "Ver video de flujo de uso",
       "workflow.keyMode": "Modo",
       "workflow.keyCapture": "Capturar",
       "workflow.keyPlay": "Pausa / Play",
       "workflow.keyQuit": "Salir",
 
-      "videos.eyebrow": "05 // VIDEOS",
-      "videos.title": "Movimiento en",
-      "videos.titleAccent": "ASCII.",
-      "videos.v1Title": "Captura en Vivo",
-      "videos.v2Title": "Truecolor vs Mono",
-      "videos.v3Title": "Clip con Timer",
-      "videos.v4Title": "Reproducción Cast",
+      "videos.title": "GALERÍA DE VIDEOS",
+      "videos.v1Title": "Captura Monocromática",
+      "videos.v1Sub": "Video ASCII en blanco y negro grabado con azcii",
       "videos.openAria": "Abrir vista previa del video",
-      "videos.slotBadge": "Video 16:9",
 
-      "photos.eyebrow": "06 // FOTOS",
-      "photos.title": "Hoja de",
-      "photos.titleAccent": "contacto.",
-      "photos.p1Title": "Retrato Mono",
-      "photos.p2Title": "Cuadro Truecolor",
-      "photos.p3Title": "Texto Plano",
-      "photos.p4Title": "Estudio 256 Colores",
-      "photos.p5Title": "Captura 5s",
-      "photos.p6Title": "Explorador",
+      "photos.title": "GALERÍA DE FOTOS",
+      "photos.p9Title": "Cuadro Destacado",
+      "photos.p9Sub": "Fotografía ASCII 16:9 capturada con azcii",
+      "photos.pairATitle": "Par Stop-Motion I",
+      "photos.pairBTitle": "Par Stop-Motion II",
+      "photos.pairCTitle": "Par Stop-Motion III",
+      "photos.pairSub": "Par de dos cuadros que alterna cada 0.5s",
+      "photos.p1Title": "Captura 01",
+      "photos.p2Title": "Captura 02",
+      "photos.p10Title": "Captura 10",
+      "photos.singleSub": "Fotografía ASCII 16:9 capturada con azcii",
       "photos.openAria": "Abrir vista previa de la foto",
-      "photos.slotBadge": "Cuadro Fijo 4:3",
 
-      "lightbox.closeAria": "Cerrar vista previa",
+      "lightbox.goBack": "[ VOLVER ]",
       "lightbox.prevAria": "Anterior",
       "lightbox.nextAria": "Siguiente",
+      "lightbox.typeVideo": "VIDEO",
+      "lightbox.typePhoto": "FOTO",
+      "lightbox.pairDisclaimer":
+        "Esta secuencia fue creada solo para que se vea bien; no es posible generarla con azcii.",
       "lightbox.placeholderBadge": "ESPACIO MULTIMEDIA",
       "lightbox.placeholderVideoHint":
         "Asigna data-media-src=\"media/clip.mp4\" en esta tarjeta o inserta una etiqueta <video>.",
       "lightbox.placeholderPhotoHint":
         "Asigna data-media-src=\"media/foto.png\" en esta tarjeta o inserta una etiqueta <img>.",
 
-      "footer.releases": "Releases",
-      "footer.license": "MIT · Rust"
+      "footer.license": "azcii · Licencia MIT"
     }
   };
 
@@ -446,36 +359,6 @@
     });
   }
 
-  /* ==================== STOP-MOTION HERO TICKER ==================== */
-  function initHeroStopMotion() {
-    const feedEl = document.getElementById("hero-ascii-feed");
-    const counterEl = document.getElementById("hero-frame-counter");
-    if (!feedEl || !counterEl) {
-      return;
-    }
-
-    const frames = [
-      " .::++++++++::.\n:++==------==++:\n+=-  [AZCII] -=+\n+=-  ::##::  -=+\n:++==------==++:\n '::++++++++::'",
-      " .::========::.\n:==++------++==:\n=+-  [AZCII] -+=\n=+-  ..@@..  -+=\n:==++------++==:\n '::========::'",
-      " .::########::.\n:##==------==##:\n#=-  [AZCII] -=#\n#=-  ::++::  -=#\n:##==------==##:\n '::########::'",
-      " .::--------::.\n:--++======++--:\n-+=  [AZCII] =+-\n-+=  ::##::  =+-\n:--++======++--:\n '::--------::'"
-    ];
-
-    const reducedMotion = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    if (reducedMotion) {
-      feedEl.textContent = frames[0];
-      counterEl.textContent = "FRM 01 / 04";
-      return;
-    }
-
-    let frameIndex = 0;
-    window.setInterval(function () {
-      frameIndex = (frameIndex + 1) % frames.length;
-      feedEl.textContent = frames[frameIndex];
-      counterEl.textContent = "FRM 0" + (frameIndex + 1) + " / 0" + frames.length;
-    }, 680);
-  }
-
   /* ==================== STEPPED SCROLL REVEAL ==================== */
   function initScrollReveal() {
     const items = Array.prototype.slice.call(document.querySelectorAll(".reveal"));
@@ -596,7 +479,7 @@
     const tabs = document.querySelectorAll("[" + tabAttr + "]");
     const panels = document.querySelectorAll("[" + panelAttr + "]");
     if (!tabs.length) {
-      return;
+      return null;
     }
 
     function activate(tabId) {
@@ -627,6 +510,25 @@
         }
       });
     });
+
+    return activate;
+  }
+
+  function detectDefaultHeroTab() {
+    const ua = String(navigator.userAgent || "").toLowerCase();
+    const platform = String(navigator.platform || "").toLowerCase();
+    const combined = ua + " " + platform;
+
+    if (combined.indexOf("win") !== -1) {
+      return "powershell";
+    }
+    if (combined.indexOf("mac") !== -1 && !/iphone|ipad|ipod/.test(combined)) {
+      return "homebrew";
+    }
+    if (combined.indexOf("linux") !== -1 && combined.indexOf("android") === -1) {
+      return "shell";
+    }
+    return "homebrew";
   }
 
   function copyTextFallback(text) {
@@ -690,42 +592,261 @@
     });
   }
 
-  /* ==================== MONOCHROME LIGHTBOX MODAL ==================== */
+  /* ==================== CRISP PROGRESSIVE MIPMAP ASCII GALLERY ==================== */
+  function renderProgressiveMipmap(img, targetW, targetH) {
+    const out = document.createElement("canvas");
+    out.width = targetW;
+    out.height = targetH;
+    const outCtx = out.getContext("2d");
+    if (!outCtx) {
+      return out;
+    }
+
+    outCtx.fillStyle = "#000000";
+    outCtx.fillRect(0, 0, targetW, targetH);
+
+    const natW = img.naturalWidth || 0;
+    const natH = img.naturalHeight || 0;
+    if (natW <= 0 || natH <= 0 || targetW <= 0 || targetH <= 0) {
+      return out;
+    }
+
+    const scale = Math.min(targetW / natW, targetH / natH);
+    const drawW = Math.max(1, Math.round(natW * scale));
+    const drawH = Math.max(1, Math.round(natH * scale));
+    const offsetX = Math.floor((targetW - drawW) / 2);
+    const offsetY = Math.floor((targetH - drawH) / 2);
+
+    let src = img;
+    let curW = natW;
+    let curH = natH;
+
+    while (curW > drawW * 1.85 || curH > drawH * 1.85) {
+      const nextW = Math.max(drawW, Math.round(curW * 0.5));
+      const nextH = Math.max(drawH, Math.round(curH * 0.5));
+      const stepCanvas = document.createElement("canvas");
+      stepCanvas.width = nextW;
+      stepCanvas.height = nextH;
+      const stepCtx = stepCanvas.getContext("2d");
+      if (!stepCtx) {
+        break;
+      }
+      stepCtx.imageSmoothingEnabled = true;
+      stepCtx.imageSmoothingQuality = "high";
+      stepCtx.drawImage(src, 0, 0, curW, curH, 0, 0, nextW, nextH);
+      src = stepCanvas;
+      curW = nextW;
+      curH = nextH;
+    }
+
+    outCtx.imageSmoothingEnabled = true;
+    outCtx.imageSmoothingQuality = "high";
+    outCtx.drawImage(src, 0, 0, curW, curH, offsetX, offsetY, drawW, drawH);
+    return out;
+  }
+
+  function paintCanvasFrame(targetCanvas, frameCanvas) {
+    if (!targetCanvas || !frameCanvas) {
+      return;
+    }
+    const ctx = targetCanvas.getContext("2d");
+    if (!ctx) {
+      return;
+    }
+    ctx.drawImage(frameCanvas, 0, 0);
+  }
+
+  function initCrispAsciiGallery() {
+    const slots = Array.prototype.slice.call(
+      document.querySelectorAll("#photo-gallery .photo-slot-real")
+    );
+    if (!slots.length) {
+      return;
+    }
+
+    const reducedMotion =
+      window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+    let pairPhase = 0;
+
+    const entries = slots.map(function (slot) {
+      let canvas = slot.querySelector(".ascii-sharp-canvas");
+      if (!canvas) {
+        canvas = document.createElement("canvas");
+        canvas.className = "ascii-sharp-canvas";
+        canvas.setAttribute("aria-hidden", "true");
+        slot.insertBefore(canvas, slot.firstChild);
+      }
+
+      const imgs = Array.prototype.slice.call(slot.querySelectorAll("img"));
+      return {
+        slot: slot,
+        canvas: canvas,
+        imgs: imgs,
+        isPair: imgs.length > 1,
+        frames: [],
+        hoverFrame: 0
+      };
+    });
+
+    function renderEntry(entry) {
+      const w = entry.slot.clientWidth;
+      const h = entry.slot.clientHeight;
+      if (w <= 0 || h <= 0 || !entry.imgs.length) {
+        return;
+      }
+
+      const allReady = entry.imgs.every(function (img) {
+        return img.complete && img.naturalWidth > 0;
+      });
+      if (!allReady) {
+        return;
+      }
+
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const targetW = Math.max(1, Math.round(w * dpr));
+      const targetH = Math.max(1, Math.round(h * dpr));
+
+      entry.frames = entry.imgs.map(function (img) {
+        return renderProgressiveMipmap(img, targetW, targetH);
+      });
+
+      entry.canvas.width = targetW;
+      entry.canvas.height = targetH;
+
+      const idx = entry.isPair ? (reducedMotion ? entry.hoverFrame : pairPhase) : 0;
+      paintCanvasFrame(entry.canvas, entry.frames[idx] || entry.frames[0]);
+      entry.slot.classList.add("has-crisp-canvas");
+    }
+
+    function renderAllEntries() {
+      entries.forEach(renderEntry);
+    }
+
+    entries.forEach(function (entry) {
+      entry.imgs.forEach(function (img) {
+        if (!img.complete || img.naturalWidth === 0) {
+          img.addEventListener("load", function () {
+            renderEntry(entry);
+          });
+        }
+      });
+
+      if (entry.isPair && reducedMotion) {
+        entry.slot.addEventListener("mouseenter", function () {
+          entry.hoverFrame = 1;
+          if (entry.frames[1]) {
+            paintCanvasFrame(entry.canvas, entry.frames[1]);
+          }
+        });
+        entry.slot.addEventListener("mouseleave", function () {
+          entry.hoverFrame = 0;
+          if (entry.frames[0]) {
+            paintCanvasFrame(entry.canvas, entry.frames[0]);
+          }
+        });
+        entry.slot.addEventListener("focus", function () {
+          entry.hoverFrame = 1;
+          if (entry.frames[1]) {
+            paintCanvasFrame(entry.canvas, entry.frames[1]);
+          }
+        });
+        entry.slot.addEventListener("blur", function () {
+          entry.hoverFrame = 0;
+          if (entry.frames[0]) {
+            paintCanvasFrame(entry.canvas, entry.frames[0]);
+          }
+        });
+      }
+
+      renderEntry(entry);
+    });
+
+    if (!reducedMotion) {
+      const pairEntries = entries.filter(function (entry) {
+        return entry.isPair;
+      });
+      if (pairEntries.length) {
+        window.setInterval(function () {
+          pairPhase = pairPhase === 0 ? 1 : 0;
+          pairEntries.forEach(function (entry) {
+            if (entry.frames.length >= 2) {
+              paintCanvasFrame(entry.canvas, entry.frames[pairPhase]);
+            }
+          });
+        }, 500);
+      }
+    }
+
+    window.addEventListener("load", renderAllEntries);
+
+    let resizeTimer = null;
+    window.addEventListener("resize", function () {
+      if (resizeTimer) {
+        window.clearTimeout(resizeTimer);
+      }
+      resizeTimer = window.setTimeout(function () {
+        renderAllEntries();
+        if (activeLightboxTrigger) {
+          const lb = document.getElementById("media-lightbox");
+          if (lb && !lb.hidden) {
+            renderLightboxContent(activeLightboxTrigger);
+          }
+        }
+      }, 150);
+    });
+  }
+
+  /* ==================== PURE-WHITE EDITORIAL LIGHTBOX ==================== */
   let activeLightboxTrigger = null;
   let activeGroupItems = [];
   let activeGroupIndex = 0;
+  let lightboxPairTimer = null;
+  let lightboxRenderToken = 0;
+
+  function clearLightboxPairTimer() {
+    if (lightboxPairTimer) {
+      window.clearInterval(lightboxPairTimer);
+      lightboxPairTimer = null;
+    }
+  }
 
   function resolveTriggerMedia(trigger) {
     const mediaType = trigger.getAttribute("data-media-type") || "photo";
     const explicitSrc = (trigger.getAttribute("data-media-src") || "").trim();
+    const explicitAltSrc = (trigger.getAttribute("data-media-src-alt") || "").trim();
 
     if (explicitSrc) {
-      return { type: mediaType, src: explicitSrc };
+      return { type: mediaType, src: explicitSrc, altSrc: explicitAltSrc };
     }
 
     const childVideo = trigger.querySelector("video");
     if (childVideo) {
-      const videoSrc = childVideo.getAttribute("src") || (childVideo.querySelector("source") && childVideo.querySelector("source").getAttribute("src")) || "";
+      const videoSrc =
+        childVideo.getAttribute("src") ||
+        (childVideo.querySelector("source") && childVideo.querySelector("source").getAttribute("src")) ||
+        "";
       if (videoSrc.trim()) {
-        return { type: "video", src: videoSrc.trim() };
+        return { type: "video", src: videoSrc.trim(), altSrc: "" };
       }
     }
 
-    const childImg = trigger.querySelector("img");
-    if (childImg) {
-      const imgSrc = childImg.getAttribute("src") || "";
-      if (imgSrc.trim()) {
-        return { type: "photo", src: imgSrc.trim() };
+    const childImgs = trigger.querySelectorAll("img");
+    if (childImgs.length > 0) {
+      const firstSrc = (childImgs[0].getAttribute("src") || "").trim();
+      const secondSrc = childImgs.length > 1 ? (childImgs[1].getAttribute("src") || "").trim() : "";
+      if (firstSrc) {
+        return { type: "photo", src: firstSrc, altSrc: secondSrc };
       }
     }
 
-    return { type: mediaType, src: "" };
+    return { type: mediaType, src: "", altSrc: "" };
   }
 
   function renderLightboxContent(trigger) {
-    const slotIdEl = document.getElementById("lightbox-slot-id");
     const formatEl = document.getElementById("lightbox-format");
-    const metaEl = document.getElementById("lightbox-meta");
+    const typePillEl = document.getElementById("lightbox-type-pill");
+    const noteEl = document.getElementById("lightbox-note");
     const stageEl = document.getElementById("lightbox-stage");
     const titleEl = document.getElementById("lightbox-title");
     const captionEl = document.getElementById("lightbox-caption");
@@ -736,17 +857,34 @@
       return;
     }
 
+    clearLightboxPairTimer();
+    lightboxRenderToken += 1;
+    const renderToken = lightboxRenderToken;
+    stageEl.classList.remove("has-crisp-canvas");
+
     const slotId = trigger.getAttribute("data-slot-id") || "";
     const format = trigger.getAttribute("data-format") || "";
-    const meta = trigger.getAttribute("data-meta") || "";
     const titleKey = trigger.getAttribute("data-title-key") || "";
     const captionKey = trigger.getAttribute("data-caption-key") || "";
     const titleText = titleKey ? t(titleKey) : slotId;
     const captionText = captionKey ? t(captionKey) : "";
 
-    if (slotIdEl) slotIdEl.textContent = slotId;
+    const resolved = resolveTriggerMedia(trigger);
+    const isDualPair = resolved.type === "photo" && Boolean(resolved.altSrc);
+
     if (formatEl) formatEl.textContent = format;
-    if (metaEl) metaEl.textContent = meta;
+    if (typePillEl) {
+      typePillEl.textContent = t(resolved.type === "video" ? "lightbox.typeVideo" : "lightbox.typePhoto");
+    }
+    if (noteEl) {
+      if (isDualPair) {
+        noteEl.textContent = t("lightbox.pairDisclaimer");
+        noteEl.hidden = false;
+      } else {
+        noteEl.textContent = "";
+        noteEl.hidden = true;
+      }
+    }
     titleEl.textContent = titleText;
     captionEl.textContent = captionText;
 
@@ -754,20 +892,133 @@
       stageEl.removeChild(stageEl.firstChild);
     }
 
-    const resolved = resolveTriggerMedia(trigger);
-
     if (resolved.src && resolved.type === "video") {
       const video = document.createElement("video");
       video.src = resolved.src;
       video.controls = true;
+      video.loop = true;
       video.playsInline = true;
       video.autoplay = true;
       stageEl.appendChild(video);
+    } else if (resolved.src && resolved.type === "photo" && resolved.altSrc) {
+      const fallbackImg = document.createElement("img");
+      fallbackImg.src = resolved.src;
+      fallbackImg.alt = titleText;
+      stageEl.appendChild(fallbackImg);
+
+      const canvas = document.createElement("canvas");
+      canvas.className = "ascii-sharp-canvas";
+      canvas.setAttribute("aria-hidden", "true");
+      stageEl.appendChild(canvas);
+
+      const imgA = new Image();
+      const imgB = new Image();
+      imgA.src = resolved.src;
+      imgB.src = resolved.altSrc;
+
+      function tryDrawPair() {
+        if (renderToken !== lightboxRenderToken) {
+          return;
+        }
+        if (!imgA.complete || imgA.naturalWidth === 0 || !imgB.complete || imgB.naturalWidth === 0) {
+          return;
+        }
+
+        window.requestAnimationFrame(function () {
+          if (renderToken !== lightboxRenderToken) {
+            return;
+          }
+          const w = stageEl.clientWidth;
+          const h = stageEl.clientHeight;
+          if (w <= 0 || h <= 0) {
+            return;
+          }
+
+          const dpr = Math.min(window.devicePixelRatio || 1, 2);
+          const targetW = Math.max(1, Math.round(w * dpr));
+          const targetH = Math.max(1, Math.round(h * dpr));
+
+          const frameA = renderProgressiveMipmap(imgA, targetW, targetH);
+          const frameB = renderProgressiveMipmap(imgB, targetW, targetH);
+
+          canvas.width = targetW;
+          canvas.height = targetH;
+          paintCanvasFrame(canvas, frameA);
+          stageEl.classList.add("has-crisp-canvas");
+
+          const reducedMotion =
+            window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+          clearLightboxPairTimer();
+          if (reducedMotion) {
+            stageEl.onmouseenter = function () {
+              paintCanvasFrame(canvas, frameB);
+            };
+            stageEl.onmouseleave = function () {
+              paintCanvasFrame(canvas, frameA);
+            };
+          } else {
+            stageEl.onmouseenter = null;
+            stageEl.onmouseleave = null;
+            let phase = 0;
+            lightboxPairTimer = window.setInterval(function () {
+              if (renderToken !== lightboxRenderToken) {
+                clearLightboxPairTimer();
+                return;
+              }
+              phase = phase === 0 ? 1 : 0;
+              paintCanvasFrame(canvas, phase === 0 ? frameA : frameB);
+            }, 500);
+          }
+        });
+      }
+
+      imgA.addEventListener("load", tryDrawPair);
+      imgB.addEventListener("load", tryDrawPair);
+      tryDrawPair();
     } else if (resolved.src && resolved.type === "photo") {
-      const img = document.createElement("img");
-      img.src = resolved.src;
-      img.alt = titleText;
-      stageEl.appendChild(img);
+      const fallbackImg = document.createElement("img");
+      fallbackImg.src = resolved.src;
+      fallbackImg.alt = titleText;
+      stageEl.appendChild(fallbackImg);
+
+      const canvas = document.createElement("canvas");
+      canvas.className = "ascii-sharp-canvas";
+      canvas.setAttribute("aria-hidden", "true");
+      stageEl.appendChild(canvas);
+
+      function tryDrawSingle() {
+        if (renderToken !== lightboxRenderToken) {
+          return;
+        }
+        if (!fallbackImg.complete || fallbackImg.naturalWidth === 0) {
+          return;
+        }
+
+        window.requestAnimationFrame(function () {
+          if (renderToken !== lightboxRenderToken) {
+            return;
+          }
+          const w = stageEl.clientWidth;
+          const h = stageEl.clientHeight;
+          if (w <= 0 || h <= 0) {
+            return;
+          }
+
+          const dpr = Math.min(window.devicePixelRatio || 1, 2);
+          const targetW = Math.max(1, Math.round(w * dpr));
+          const targetH = Math.max(1, Math.round(h * dpr));
+
+          const frame = renderProgressiveMipmap(fallbackImg, targetW, targetH);
+          canvas.width = targetW;
+          canvas.height = targetH;
+          paintCanvasFrame(canvas, frame);
+          stageEl.classList.add("has-crisp-canvas");
+        });
+      }
+
+      fallbackImg.addEventListener("load", tryDrawSingle);
+      tryDrawSingle();
     } else {
       const wrapper = document.createElement("div");
       wrapper.className = "lightbox-placeholder";
@@ -782,7 +1033,7 @@
       art.textContent =
         resolved.type === "video"
           ? "+----------------------------+\n|  [>]  AZCII VIDEO FRAME    |\n|       16:9 · READY         |\n+----------------------------+"
-          : "+----------------------------+\n|  [+]  AZCII STILL FRAME    |\n|       4:3 · CONTACT SHEET  |\n+----------------------------+";
+          : "+----------------------------+\n|  [+]  AZCII STILL FRAME    |\n|       16:9 · CONTACT SHEET |\n+----------------------------+";
 
       const hint = document.createElement("p");
       hint.className = "lightbox-placeholder-hint";
@@ -826,14 +1077,18 @@
       activeGroupIndex = Math.max(0, activeGroupItems.indexOf(trigger));
       activeLightboxTrigger = trigger;
 
-      renderLightboxContent(trigger);
       lightbox.hidden = false;
       document.body.classList.add("modal-open");
+      renderLightboxContent(trigger);
       closeBtn.focus();
     }
 
     function closeLightbox() {
+      clearLightboxPairTimer();
+      lightboxRenderToken += 1;
       if (stageEl) {
+        stageEl.onmouseenter = null;
+        stageEl.onmouseleave = null;
         const playingVideo = stageEl.querySelector("video");
         if (playingVideo && typeof playingVideo.pause === "function") {
           playingVideo.pause();
@@ -903,11 +1158,13 @@
   document.addEventListener("DOMContentLoaded", function () {
     initLanguageSwitcher();
     initMobileMenu();
-    initHeroStopMotion();
     initScrollReveal();
-    wireTabGroup("data-hero-tab", "data-hero-panel");
-    wireTabGroup("data-install-tab", "data-install-panel");
+    const activateHeroTab = wireTabGroup("data-hero-tab", "data-hero-panel");
+    if (typeof activateHeroTab === "function") {
+      activateHeroTab(detectDefaultHeroTab());
+    }
     initCopyButtons();
+    initCrispAsciiGallery();
     initLightbox();
   });
 })();
